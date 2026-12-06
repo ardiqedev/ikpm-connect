@@ -1,0 +1,181 @@
+.account-page {
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.account-heading {
+  padding: 1.25rem 1.25rem 2.75rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(120deg, #103f31, #176752);
+  color: white;
+}
+
+.account-heading a { color: white; }
+.account-heading a:focus-visible { outline-color: white; }
+.account-heading h1 { margin-block: .75rem .35rem; }
+.account-heading p { color: #e3f2e9; }
+
+.account-form {
+  position: relative;
+  margin: -1.5rem .65rem 0;
+  box-shadow: 0 .5rem 1.35rem #12473714;
+}
+
+.account-form fieldset { min-width: 0; max-width: none; }
+.account-form fieldset[hidden], .registration-actions .button[hidden] { display: none; }
+.activity-fields label[hidden] { display: none; }
+.account-form legend { padding: 0; margin-bottom: .65rem; color: var(--green); font-weight: 700; }
+.account-form fieldset + fieldset { padding-top: .3rem; margin-top: 1.6rem; }
+.account-form :is(input, select, textarea) { min-height: 2.8rem; background: white; color: var(--ink); }
+.account-form textarea { width: 100%; padding: .65rem; border: 1px solid var(--line); border-radius: .4rem; font: inherit; resize: vertical; }
+.account-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.account-form:not(.preview-checked) :is(input, select, textarea):user-invalid { border-color: var(--red); }
+.account-form .button { min-height: 2.8rem; margin-top: .2rem; cursor: pointer; }
+.account-form .preview-note { margin: 0; padding: .6rem .75rem; border-radius: .55rem; background: #e7f1e9; font-size: .875rem; }
+.account-form .field-hint { margin: -.5rem 0 0; font-size: .875rem; }
+.account-form .form-status:not(:empty) { padding: .65rem .75rem; border-radius: .55rem; background: #e7f1e9; }
+.account-form .form-status:empty { margin: 0; }
+.account-form .form-status.save-toast:not(:empty) {
+  position: fixed;
+  z-index: 2;
+  inset: auto 1rem calc(4.75rem + env(safe-area-inset-bottom));
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: .75rem 1rem;
+  background: var(--green);
+  color: white;
+  box-shadow: 0 .35rem 1rem #12473730;
+}
+.account-form .account-switch { margin-top: .9rem; text-align: center; }
+.account-form .account-secondary {
+  border-color: var(--green);
+  background: white;
+  color: var(--green);
+}
+.account-switch .account-secondary { display: block; }
+.account-form .account-secondary:hover { background: #e7f1e9; }
+.account-form .activity-fields {
+  padding: .8rem;
+  margin: .4rem 0 .8rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+}
+.registration-progress { margin-top: .9rem; }
+.registration-progress p { margin: 0 0 .35rem; font-size: .9rem; font-weight: 650; }
+.registration-progress progress { display: block; width: 100%; height: .5rem; accent-color: var(--green); }
+.registration-actions { display: flex; gap: .65rem; margin-top: 1rem; }
+.registration-actions button { flex: 1; }
+.field-pair { display: grid; gap: .85rem; }
+.registration-photo { display: grid; gap: .6rem; }
+.registration-photo figure { margin: 0; }
+.registration-photo img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 10rem);
+  max-height: 10rem;
+  border-radius: .65rem;
+}
+.registration-photo #photo-status { margin: 0; }
+.registration-photo #photo-status:empty { display: none; }
+.account-form .directory-visibility {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: .9rem;
+}
+.account-form .directory-visibility input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 0;
+  accent-color: var(--green);
+}
+
+@media (min-width: 30rem) {
+  .field-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Dedicated sign-in layout */
+.login-page { padding-bottom: 0; }
+.login-page .header, .login-page .navigation, .login-page .bottom-navigation { display: none; }
+.login-page .layout { display: block; width: 100%; padding: 0; }
+.login-screen { max-width: none; min-height: 100dvh; padding-bottom: 1.75rem; }
+
+.login-identity {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(2rem, 8vw, 3.75rem) 1rem 4.4rem;
+  border-radius: 0 0 1.75rem 1.75rem;
+  background: linear-gradient(135deg, #103f31 20%, #176752);
+  color: white;
+  text-align: center;
+}
+
+.login-identity::after {
+  position: absolute;
+  z-index: -1;
+  right: -5rem;
+  bottom: -6rem;
+  width: 19rem;
+  height: 15rem;
+  transform: rotate(-28deg);
+  border: 1px solid #b2e2c641;
+  border-radius: 2.5rem;
+  box-shadow: 0 0 0 1.5rem #b2e2c615, 0 0 0 3rem #b2e2c60c;
+  content: "";
+}
+
+.login-brand {
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+
+.login-organization { margin-top: .45rem; font-size: clamp(.9rem, 3.7vw, 1.12rem); font-weight: 600; }
+.login-tagline { margin-top: .35rem; font-size: .8rem; color: #d8eee1; }
+.login-motto { margin-top: .85rem; font: italic clamp(.9rem, 3.6vw, 1.12rem)/1.45 Georgia, serif; }
+.login-motto::before {
+  display: block;
+  width: 1.85rem;
+  height: .18rem;
+  margin: 0 auto .65rem;
+  border-radius: 1rem;
+  background: #db8a80;
+  content: "";
+}
+
+.login-form {
+  width: min(calc(100% - 2rem), 29rem);
+  padding: clamp(1.1rem, 4.5vw, 1.5rem);
+  margin: -2.65rem auto 0;
+  border-radius: 1.15rem;
+}
+.login-form h1 { color: var(--green); font: bold clamp(1.65rem, 6vw, 2rem)/1.15 Georgia, serif; }
+.login-form fieldset { margin-block: 1rem .75rem; }
+.login-form :is(input, button) { min-height: 2.85rem; }
+.login-form input { border-radius: .6rem; }
+.login-form button[type="submit"] { margin-top: .35rem; border-radius: .65rem; font-weight: 700; }
+.login-form .account-switch a { font-weight: 700; }
+.login-password { position: relative; }
+.login-password input { padding-inline-end: 3rem; }
+.login-form .login-password-toggle {
+  position: absolute;
+  inset: auto .1rem .1rem auto;
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  min-height: 2.65rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: var(--muted);
+}
+.login-password-toggle:hover { color: var(--green); background: #e7f1e9; }
+.login-credit { margin: 1.15rem 1rem 0; color: var(--muted); text-align: center; font-size: .84rem; }
+.login-credit a { font-weight: 650; }

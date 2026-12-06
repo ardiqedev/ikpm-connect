@@ -1,0 +1,83 @@
+.gathering-host { padding: 1rem; }
+.gathering-row { display: flex; align-items: center; gap: .8rem; }
+.gathering h2 { font-size: 1.1rem; }
+.gathering p { color: var(--muted); font-size: .92rem; }
+.gathering-host h2 + p { margin-top: .15rem; }
+.gathering-row.panel p { margin: 0; }
+.gathering-schedule { margin-top: 1.25rem; }
+.gathering-schedule h2 { margin-bottom: .6rem; }
+.gathering-application { margin-top: .95rem; }
+.gathering-application summary {
+  min-height: 2.75rem;
+  padding: .65rem .9rem;
+  border-radius: .55rem;
+  background: var(--green);
+  color: white;
+  font-weight: 650;
+  cursor: pointer;
+}
+.gathering-application summary:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.gathering-application-fields { display: grid; gap: .75rem; padding-top: .85rem; }
+.gathering-application-fields input { min-height: 2.75rem; }
+.gathering-application-fields textarea { width: 100%; padding: .65rem; border: 1px solid var(--line); border-radius: .4rem; font: inherit; resize: vertical; }
+.gathering-list { display: grid; gap: .65rem; }
+.gathering-list article { overflow-wrap: anywhere; }
+.gathering-list h3 { margin: 0; font-size: 1rem; }
+.gathering-list a { display: inline-block; margin-top: .4rem; }
+.gathering-review-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; }
+.gathering-review-actions button:last-child { border-color: var(--red); background: white; color: var(--red); }
+#gathering-submit-status:not(:empty), #gathering-review-status:not(:empty) { margin-top: .65rem; }
+.gathering-summary-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .75rem 0 0; }
+.gathering-summary-values div { padding: .65rem; border-radius: .6rem; background: #e7f1e9; }
+.gathering-summary-values dt { color: var(--muted); font-size: .85rem; }
+.gathering-summary-values dd { margin: .15rem 0 0; color: var(--green); font-size: 1.05rem; font-weight: 750; }
+.infaq-form { display: grid; gap: .55rem; margin-top: .85rem; }
+.infaq-form .button { min-height: 2.75rem; justify-self: start; }
+.infaq-form + .infaq-form { padding-top: .75rem; border-top: 1px solid var(--line); }
+.infaq-form p:empty { display: none; }
+
+.attendance-dialog {
+  width: min(calc(100% - 2rem), 28rem);
+  max-height: calc(100% - 2rem);
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: white;
+  color: var(--ink);
+  overflow: auto;
+}
+.attendance-dialog::backdrop { background: #102a22a6; }
+.attendance-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.attendance-heading h2 { font-size: 1.35rem; }
+.attendance-close {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: white;
+  color: var(--green);
+  font: inherit;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+.attendance-event { margin-block: .8rem 1rem; padding: .8rem; border-radius: .75rem; background: #e7f1e9; overflow-wrap: anywhere; }
+#attendance-month { color: var(--green); font-weight: 750; }
+.attendance-fields { display: grid; gap: .65rem; }
+.attendance-fields p { color: var(--muted); font-size: .85rem; }
+.attendance-fields input { min-height: 2.8rem; }
+.attendance-fields :is(#attendance-count-hint, #attendance-infaq-hint) { margin-top: -.4rem; }
+.attendance-money { position: relative; }
+.attendance-money span { position: absolute; top: .65rem; left: .65rem; }
+.attendance-money input { padding-inline-start: 2.2rem; }
+.attendance-fields .button { min-height: 2.8rem; }
+
+@media (max-width: 37.999rem) {
+  .attendance-dialog {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    border-radius: 1.15rem 1.15rem 0 0;
+  }
+}

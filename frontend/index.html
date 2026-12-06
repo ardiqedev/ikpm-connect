@@ -1,0 +1,368 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IKPM Connect</title>
+  <link rel="stylesheet" href="./assets/css/app.css">
+  <link rel="stylesheet" href="./assets/css/dashboard.css">
+  <link rel="stylesheet" href="./assets/css/account.css">
+  <link rel="stylesheet" href="./assets/css/member-directory.css">
+  <link rel="stylesheet" href="./assets/css/monthly-gathering.css">
+  <script defer src="./core/navigation.js"></script>
+  <script defer src="./core/config.js"></script>
+  <script defer src="./core/api.js"></script>
+  <script defer src="./modules/auth-session.js"></script>
+  <script defer src="./modules/account-preview.js"></script>
+  <script defer src="./modules/registration-activities.js"></script>
+  <script defer src="./modules/registration-photo.js"></script>
+  <script defer src="./modules/member-directory.js"></script>
+  <script defer src="./modules/registration-regions.js"></script>
+  <script defer src="./modules/registration-steps.js"></script>
+  <script defer src="./modules/own-profile.js"></script>
+  <script defer src="./modules/gathering-infaq.js"></script>
+  <script defer src="./modules/monthly-gathering.js"></script>
+  <script defer src="./modules/gathering-attendance.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="#beranda">IKPM Connect</a>
+      <button class="button header-logout" id="account-logout" type="button" hidden>Keluar</button>
+    </div>
+  </header>
+  <main class="container layout">
+    <nav id="menu" aria-label="Menu anggota" class="navigation">
+      <a href="#beranda" aria-current="page">Beranda</a>
+      <a href="#struktur">Struktur Organisasi</a>
+      <a href="#anggota">Data Anggota</a>
+      <a href="#silaturahmi">Silaturahmi Bulanan</a>
+      <a href="#potensi">Potensi Anggota</a>
+      <a href="#profil">Profil Saya</a>
+    </nav>
+    <div>
+      <p id="startup-session-status" role="status">Memeriksa sesi…</p>
+      <section id="beranda" class="view" hidden>
+        <div class="hero">
+          <h1>IKPM Gontor <span>Cabang Wonosobo</span></h1>
+          <p>Silaturahmi • Sinergi • Kolaborasi</p>
+        </div>
+        <section class="announcement" aria-labelledby="announcement-title">
+          <div class="announcement-heading">
+            <span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#calendar-days"></use></svg></span>
+            <div>
+              <p class="announcement-label">Pengumuman</p>
+              <h2 id="announcement-title">Silaturahmi berikutnya</h2>
+            </div>
+          </div>
+          <p id="home-gathering-status" role="status">Masuk dan lengkapi profil untuk melihat jadwal.</p>
+          <div id="home-gathering-details" hidden>
+            <p class="announcement-month" id="home-gathering-month"></p>
+            <dl class="announcement-details">
+              <div>
+                <dt><span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#users"></use></svg></span>Tuan rumah</dt>
+                <dd id="home-gathering-host"></dd>
+              </div>
+              <div>
+                <dt><span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#map-pin"></use></svg></span>Lokasi</dt>
+                <dd id="home-gathering-address"></dd>
+              </div>
+            </dl>
+            <div class="announcement-action">
+              <button id="home-gathering-attend" class="button announcement-attend" type="button" aria-haspopup="dialog" aria-controls="gathering-attendance" disabled>Saya akan hadir</button>
+            </div>
+          </div>
+        </section>
+        <section class="shortcuts" aria-labelledby="shortcuts-title">
+          <h2 id="shortcuts-title">Menu utama</h2>
+          <div class="cards">
+            <a href="#struktur"><span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#network"></use></svg></span>Struktur Organisasi</a>
+            <a href="#anggota"><span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#users"></use></svg></span>Data Anggota</a>
+            <a href="#silaturahmi"><span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#calendar-days"></use></svg></span>Silaturahmi Bulanan</a>
+            <a href="#potensi"><span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#sprout"></use></svg></span>Potensi Anggota</a>
+          </div>
+        </section>
+      </section>
+      <section id="struktur" class="view panel" hidden><h1>Struktur Organisasi</h1><p>Kepengurusan IKPM Gontor Cabang Wonosobo berdasarkan periode.</p></section>
+      <section id="anggota" class="view directory" hidden>
+        <header class="member-feature-heading">
+          <h1>Daftar Anggota</h1>
+        </header>
+        <div class="directory-filters member-feature-card">
+          <label class="directory-filter">
+            <span class="directory-filter-label">Nama atau tahun alumni</span>
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#search"></use></svg>
+            <input id="member-search" type="search" placeholder="Cari nama atau tahun alumni" autocomplete="off">
+          </label>
+          <label class="directory-filter">
+            <span class="directory-filter-label">Filter kecamatan</span>
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#map-pin"></use></svg>
+            <select id="member-district"><option value="">Semua kecamatan</option></select>
+          </label>
+        </div>
+        <p id="member-status" role="status"></p>
+        <button id="member-clear-filter" class="button directory-clear-filter" type="button" hidden>Hapus filter</button>
+        <button id="member-retry" class="button" type="button" hidden>Coba lagi</button>
+        <ul id="member-list" class="member-list" aria-label="Hasil pencarian anggota"></ul>
+        <p class="directory-footer">Data lengkapmu tersedia di <a href="#profil">Profil Saya</a>.</p>
+        <template id="member-card-template">
+          <li class="member-card">
+            <span class="member-avatar" aria-hidden="true">
+              <span class="member-initials"></span><img alt="" hidden>
+            </span>
+            <div>
+              <h2 data-member="name"></h2>
+              <p data-member="summary"></p>
+              <p class="member-profession" data-member="profession" hidden></p>
+            </div>
+          </li>
+        </template>
+      </section>
+      <section id="silaturahmi" class="view gathering" hidden>
+        <header class="member-feature-heading">
+          <h1>Silaturahmi Bulanan</h1>
+        </header>
+        <section class="member-feature-card gathering-host" aria-labelledby="gathering-host-title">
+          <div class="gathering-row">
+            <span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#house"></use></svg></span>
+            <div>
+              <h2 id="gathering-host-title">Jadi tuan rumah</h2>
+              <p>Ajukan tempat untuk silaturahmi bulanan IKPM Wonosobo.</p>
+            </div>
+          </div>
+          <details class="gathering-application" id="gathering-application">
+            <summary>Ajukan ketempatan</summary>
+            <form id="gathering-form" class="gathering-application-fields" method="post">
+              <label>Bulan yang diusulkan<input id="gathering-month" type="month" required></label>
+              <label>Alamat lengkap<textarea id="gathering-address" rows="2" maxlength="500" placeholder="Alamat tempat silaturahmi" required></textarea></label>
+              <label>Tautan Google Maps (opsional)<input id="gathering-maps" type="url" maxlength="500" placeholder="https://maps.app.goo.gl/…"></label>
+              <p id="gathering-location-status" role="status"></p>
+              <label>Catatan untuk pengurus (opsional)<textarea id="gathering-notes" rows="2" maxlength="500"></textarea></label>
+              <p>Nama tuan rumah, alamat, dan Maps akan tampil di jadwal anggota setelah disetujui.</p>
+              <button class="button" type="submit" disabled>Kirim pengajuan</button>
+            </form>
+          </details>
+          <p id="gathering-submit-status" role="status"></p>
+        </section>
+        <section class="gathering-schedule" aria-labelledby="gathering-schedule-title">
+          <h2 id="gathering-schedule-title">Jadwal berikutnya</h2>
+          <p id="gathering-schedule-status" role="status">Belum ada jadwal yang diumumkan.</p>
+          <div id="gathering-schedule-list" class="gathering-list"></div>
+        </section>
+        <section class="gathering-schedule" id="my-gatherings" hidden>
+          <h2>Pengajuan saya</h2>
+          <div id="my-gatherings-list" class="gathering-list"></div>
+        </section>
+        <section class="gathering-schedule" id="gathering-review" hidden>
+          <h2>Persetujuan pengajuan</h2>
+          <p id="gathering-review-status" role="status"></p>
+          <div id="gathering-review-list" class="gathering-list"></div>
+        </section>
+        <section class="gathering-schedule" id="gathering-attendance-summary" hidden>
+          <h2>Rekap bulanan</h2>
+          <p id="gathering-summary-status" role="status"></p>
+          <div id="gathering-summary-list" class="gathering-list"></div>
+        </section>
+        <section class="gathering-schedule" id="gathering-infaq-admin" hidden>
+          <h2>Serah terima infaq</h2>
+          <div class="gathering-list" id="gathering-infaq-admin-list"></div>
+        </section>
+        <section class="gathering-schedule" id="gathering-infaq-host" hidden>
+          <h2>Infaq untuk saya</h2>
+          <div class="gathering-list" id="gathering-infaq-host-list"></div>
+        </section>
+      </section>
+      <section id="potensi" class="view panel" hidden><h1>Potensi Anggota</h1><p>Direktori profesi, usaha, dan keahlian anggota.</p></section>
+      <section id="profil" class="view panel" hidden>
+        <h1>Profil Saya</h1>
+        <p id="session-status" role="status">Masuk untuk melihat akunmu.</p>
+        <p id="profile-access-notice" role="status" hidden>Masuk dan simpan profilmu dulu untuk membuka fitur anggota.</p>
+        <p id="profile-login"><a class="button" href="#masuk">Masuk</a></p>
+        <p id="profile-edit-link" hidden><a class="button" href="#daftar">Isi atau edit profil</a></p>
+      </section>
+      <section id="masuk" class="view account-page login-screen" hidden>
+        <header class="login-identity">
+          <p class="login-brand">IKPM Connect</p>
+          <p class="login-organization">IKPM Gontor Cabang Wonosobo</p>
+          <p class="login-tagline">Silaturahmi • Sinergi • Kolaborasi</p>
+          <p class="login-motto">Berdiri di atas dan untuk semua golongan</p>
+        </header>
+        <form class="panel account-form login-form" method="post" aria-labelledby="login-title">
+          <h1 id="login-title" tabindex="-1">Masuk</h1>
+          <fieldset disabled>
+            <label>Username<input id="login-username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+            <div class="login-password">
+              <label>Password<input id="login-password" type="password" autocomplete="current-password" required></label>
+              <button class="login-password-toggle" data-password-toggle type="button" aria-label="Tampilkan password" aria-controls="login-password">
+                <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#eye"></use></svg>
+              </button>
+            </div>
+            <button class="button" type="submit">Masuk</button>
+          </fieldset>
+          <p class="form-status" role="status"></p>
+          <p class="account-switch">Belum punya akun? <a href="#buat-akun">Buat akun</a></p>
+        </form>
+        <footer class="login-credit">
+          <p>Dikembangkan oleh <strong>are_d</strong></p>
+          <a href="https://qedstack.com/" target="_blank" rel="noopener noreferrer">qedstack.com</a>
+        </footer>
+      </section>
+      <section id="buat-akun" class="view account-page" hidden>
+        <header class="account-heading">
+          <a href="#masuk">← Masuk</a>
+          <h1 tabindex="-1">Buat akun</h1>
+          <p>Tentukan username dan password yang akan dipakai untuk masuk.</p>
+        </header>
+        <form id="account-signup-preview" class="panel account-form" method="post" autocomplete="off" aria-describedby="signup-preview">
+          <p id="signup-preview" class="preview-note">Setelah akun tersimpan, gunakan username dan password ini untuk masuk.</p>
+          <fieldset disabled>
+            <label>Username<input id="signup-username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="32" aria-describedby="signup-username-hint" required></label>
+            <p id="signup-username-hint" class="field-hint">3–32 karakter. Gunakan huruf, angka, titik, garis bawah, atau tanda hubung.</p>
+            <label>Password<input type="password" autocomplete="new-password" minlength="8" aria-describedby="signup-password-hint" required></label>
+            <p id="signup-password-hint" class="field-hint">Gunakan minimal 8 karakter dan maksimal 72 byte.</p>
+            <label>Ulangi password<input type="password" autocomplete="new-password" required></label>
+            <button class="button" type="submit">Buat akun</button>
+          </fieldset>
+          <p class="form-status" role="status"></p>
+          <p class="account-switch">Sudah punya akun? <a href="#masuk">Masuk</a></p>
+        </form>
+      </section>
+      <section id="daftar" class="view account-page" hidden>
+        <header class="account-heading">
+          <a href="#profil">← Profil Saya</a>
+          <h1 id="profile-form-heading" tabindex="-1">Profil anggota</h1>
+          <p>Lengkapi atau perbarui data profilmu.</p>
+        </header>
+        <p id="profile-form-status" role="status"></p>
+        <form id="registration-preview" class="panel account-form" method="post" autocomplete="off" aria-describedby="register-preview" hidden>
+          <p id="register-preview" class="preview-note">Profil tersimpan ke akun yang sedang kamu gunakan.</p>
+          <div class="registration-progress">
+            <p id="registration-step-label" aria-live="polite"></p>
+            <progress id="registration-progress" aria-label="Progres registrasi" max="4" value="1"></progress>
+          </div>
+          <fieldset disabled>
+            <legend>Identitas</legend>
+            <label>Nama lengkap<input data-profile="full_name" type="text" pattern=".*\S.*" required></label>
+            <label>Nama panggilan <input data-profile="nickname" type="text"></label>
+            <label>Jenis kelamin<select data-profile="gender" required>
+              <option value="">Pilih jenis kelamin</option>
+              <option>Laki-laki</option>
+              <option>Perempuan</option>
+            </select></label>
+            <div class="field-pair">
+              <label>Tempat lahir<input data-profile="birth_place" type="text"></label>
+              <label>Tanggal lahir<input data-profile="birth_date" type="date"></label>
+            </div>
+            <div class="registration-photo">
+              <label>Foto profil
+                <input id="registration-photo" type="file" accept="image/*" aria-describedby="photo-hint photo-status">
+              </label>
+              <p id="photo-hint" class="field-hint">Opsional. Foto diperkecil hingga kurang dari 100 KB dan tampil di Daftar Anggota setelah disimpan.</p>
+              <figure id="photo-preview" hidden>
+                <img alt="Pratinjau foto profil">
+                <button id="remove-registration-photo" class="button account-secondary" type="button">Hapus foto</button>
+              </figure>
+              <p id="photo-status" role="status"></p>
+              <label class="directory-visibility"><input id="show-directory-photo" type="checkbox"> Tampilkan foto saya di Daftar Anggota</label>
+            </div>
+            <div class="field-pair">
+              <label>Alumni tahun<input data-profile="alumni_year" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Contoh: 2015" title="Masukkan empat digit tahun." required></label>
+              <label>Sampai kelas<input data-profile="last_grade" type="text" pattern=".*\S.*" placeholder="Contoh: 6" required></label>
+            </div>
+          </fieldset>
+          <fieldset disabled>
+            <legend>Domisili dan kontak</legend>
+            <label>Kabupaten/Kota<select id="regency" data-profile="regency_code" aria-describedby="region-status" required>
+              <option value="">Pilih kabupaten/kota</option>
+              <option value="33.07" selected>Kabupaten Wonosobo</option>
+            </select></label>
+            <label>Kecamatan<select id="district" data-profile="district_code" required disabled>
+              <option value="">Pilih kecamatan</option>
+            </select></label>
+            <label>Desa/Kelurahan
+              <input id="village" data-profile="village_name" type="text" list="village-suggestions" maxlength="100" pattern=".*\S.*" placeholder="Ketik nama desa atau kelurahan" required disabled>
+            </label>
+            <datalist id="village-suggestions"></datalist>
+            <p id="region-status" role="status"></p>
+            <label>Alamat lengkap<textarea data-profile="address" rows="2"></textarea></label>
+            <label>Nomor WhatsApp<input data-profile="whatsapp" type="tel" id="registration-whatsapp" inputmode="tel" placeholder="Contoh: 081234567890" aria-describedby="whatsapp-hint" required></label>
+            <p id="whatsapp-hint" class="field-hint">Gunakan 8–15 digit. Spasi dan tanda + di awal boleh dipakai.</p>
+            <label>Email<input data-profile="email" type="email"></label>
+            <label>Tautan Google Maps<input data-profile="maps_url" type="url" placeholder="https://"></label>
+          </fieldset>
+          <fieldset disabled>
+            <legend>Profesi dan aktivitas</legend>
+            <p class="field-hint">Opsional. Isi aktivitas pertama atau tambahkan aktivitas lain jika diperlukan.</p>
+            <div id="registration-activities"></div>
+            <button id="add-registration-activity" class="button account-secondary" type="button">Tambah aktivitas</button>
+            <label class="directory-visibility"><input id="show-directory-profession" type="checkbox"> Tampilkan bidang profesi utama saya di Daftar Anggota</label>
+          </fieldset>
+          <fieldset disabled>
+            <legend>Media sosial</legend>
+            <p class="field-hint">Opsional. Tempel alamat profil atau situs lengkap.</p>
+            <div class="field-pair">
+              <label>Facebook<input data-profile="facebook_url" type="url" placeholder="https://"></label>
+              <label>Instagram<input data-profile="instagram_url" type="url" placeholder="https://"></label>
+              <label>TikTok<input data-profile="tiktok_url" type="url" placeholder="https://"></label>
+              <label>YouTube<input data-profile="youtube_url" type="url" placeholder="https://"></label>
+              <label>LinkedIn<input data-profile="linkedin_url" type="url" placeholder="https://"></label>
+              <label>Situs web<input data-profile="website_url" type="url" placeholder="https://"></label>
+            </div>
+          </fieldset>
+          <p class="form-status" role="status"></p>
+          <div class="registration-actions">
+            <button id="registration-back" class="button account-secondary" type="button" hidden>Kembali</button>
+            <button id="registration-next" class="button" type="submit" disabled>Berikutnya</button>
+          </div>
+        </form>
+      </section>
+      <template id="registration-activity-template">
+        <fieldset class="activity-fields">
+          <legend>Aktivitas</legend>
+          <label>Bidang profesi
+            <select data-profession-category data-activity="profession_category"><option value="">Pilih bidang profesi</option></select>
+          </label>
+          <label data-custom-profession hidden>Bidang profesi lainnya
+            <input data-activity="profession_other" type="text" pattern=".*\S.*" required disabled>
+          </label>
+          <label>Pekerjaan atau profesi<input data-activity="occupation" type="text"></label>
+          <label>Jabatan<input data-activity="position" type="text"></label>
+          <label>Nama instansi atau usaha<input data-activity="organization" type="text"></label>
+          <label>Bidang keahlian<input data-activity="expertise" type="text"></label>
+          <label>Deskripsi aktivitas<textarea data-activity="description" rows="2"></textarea></label>
+          <button class="button account-secondary remove-activity" type="button">Hapus aktivitas</button>
+        </fieldset>
+      </template>
+    </div>
+  </main>
+  <dialog id="gathering-attendance" class="attendance-dialog" aria-labelledby="attendance-title">
+    <div class="attendance-heading">
+      <h2 id="attendance-title">Saya akan hadir</h2>
+      <button id="attendance-close" class="attendance-close" type="button" aria-label="Tutup konfirmasi">×</button>
+    </div>
+    <div class="attendance-event">
+      <p id="attendance-month"></p>
+      <p id="attendance-host"></p>
+      <p id="attendance-address"></p>
+    </div>
+    <form id="attendance-form" class="attendance-fields" method="dialog">
+      <label>Jumlah yang hadir
+        <input id="attendance-count" type="number" min="1" step="1" value="1" inputmode="numeric" aria-describedby="attendance-count-hint" required>
+      </label>
+      <p id="attendance-count-hint">Hitung dirimu dan pendamping yang ikut.</p>
+      <label>Perkiraan infaq sukarela (opsional)
+        <span class="attendance-money"><span aria-hidden="true">Rp</span><input id="attendance-infaq" type="text" inputmode="numeric" pattern="[0-9]+" title="Masukkan angka tanpa titik atau koma." placeholder="Contoh: 50000" aria-describedby="attendance-infaq-hint"></span>
+      </label>
+      <p id="attendance-infaq-hint">Boleh dikosongkan. Tidak ada pembayaran lewat formulir ini.</p>
+      <button class="button" type="submit">Simpan konfirmasi</button>
+      <p id="attendance-status" role="status"></p>
+    </form>
+  </dialog>
+  <nav class="bottom-navigation" aria-label="Navigasi ponsel">
+    <a href="#beranda" aria-current="page"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#house"></use></svg></span>Beranda</a>
+    <a href="#menu"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#grid-2x2"></use></svg></span>Menu</a>
+    <a href="#profil"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#user-round"></use></svg></span>Profil Saya</a>
+  </nav>
+</body>
+</html>
+
