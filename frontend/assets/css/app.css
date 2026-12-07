@@ -27,9 +27,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-o
 }
 .layout { display: grid; gap: 1rem; padding-block: 1rem 3rem; }
 .navigation { display: none; gap: .25rem; align-content: start; }
-.navigation-open { display: grid; }
 .navigation a { padding: .65rem .75rem; border-radius: .55rem; text-decoration: none; font-weight: 550; }
-.navigation a:hover, .navigation a[aria-current="page"] { background: #e4ede6; }
+.navigation a:hover, .navigation a[aria-current] { background: #e4ede6; }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
 .panel { padding: 1.25rem; border-radius: .85rem; border: 1px solid var(--line); background: white; }

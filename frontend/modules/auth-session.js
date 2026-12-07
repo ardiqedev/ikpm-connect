@@ -3,6 +3,7 @@ const profileSessionStatus = document.querySelector('#session-status');
 const profileLoginLink = document.querySelector('#profile-login');
 const profileEditLink = document.querySelector('#profile-edit-link');
 const accountLogout = document.querySelector('#account-logout');
+const loginSessionNotice = document.querySelector('#login-session-notice');
 let browserSessionToken = '';
 let browserSessionReady = false;
 let browserSessionChecking = Boolean(readBrowserSession());
@@ -34,8 +35,21 @@ function showBrowserSession(username, message, hasProfile = false, role = '') {
   if (!username) profileEditLink.querySelector('a').textContent = 'Isi atau edit profil';
   accountLogout.hidden = !username;
   profileSessionStatus.textContent = message || (username ? 'Masuk sebagai ' + username + '.' : 'Masuk untuk melihat akunmu.');
-  setNavigationSession(browserSessionChecking ? null : browserSessionReady, hasProfile);
+  setNavigationSession(browserSessionChecking ? null : browserSessionReady, hasProfile, browserSessionIsAdmin);
   window.dispatchEvent(new Event('ikpm-session-change'));
+}
+
+function expireBrowserSession(token) {
+  if (!token || token !== browserSessionToken) return;
+  browserSessionToken = '';
+  browserSessionChecking = false;
+  if (readBrowserSession() === token) persistBrowserSession('');
+  const message = 'Sesi berakhir. Silakan masuk lagi.';
+  loginSessionNotice.textContent = message;
+  loginSessionNotice.hidden = false;
+  history.replaceState(history.state, '', '#masuk');
+  showBrowserSession('', message);
+  document.querySelector('#login-title').focus();
 }
 
 function openBrowserSession(result) {
@@ -44,6 +58,7 @@ function openBrowserSession(result) {
 
   browserSessionToken = result.token;
   browserSessionChecking = false;
+  loginSessionNotice.hidden = true;
   const persisted = persistBrowserSession(browserSessionToken);
   showBrowserSession(result.username, persisted ? '' :
     'Masuk sebagai ' + result.username + '. Browser ini tidak mengizinkan penyimpanan sesi.', result.hasProfile === true, result.role);
@@ -65,10 +80,6 @@ async function restoreBrowserSession() {
     browserSessionChecking = false;
     if (result.ok && typeof result.username === 'string') {
       showBrowserSession(result.username, '', result.hasProfile === true, result.role);
-    } else if (result.error === 'SESSION_INVALID') {
-      browserSessionToken = '';
-      persistBrowserSession('');
-      showBrowserSession('', 'Sesi berakhir. Silakan masuk lagi.');
     } else {
       showBrowserSession('', 'Sesi belum bisa diperiksa. Muat ulang saat koneksi tersedia.');
     }

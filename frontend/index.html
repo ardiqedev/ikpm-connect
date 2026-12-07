@@ -3,26 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#124737">
   <title>IKPM Connect</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/icons/pwa-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/css/app.css">
-  <link rel="stylesheet" href="./assets/css/dashboard.css">
+  <link rel="stylesheet" href="./assets/css/dashboard.css?v=3">
   <link rel="stylesheet" href="./assets/css/account.css">
   <link rel="stylesheet" href="./assets/css/member-directory.css">
   <link rel="stylesheet" href="./assets/css/monthly-gathering.css">
+  <link rel="stylesheet" href="./assets/css/organization.css">
+  <link rel="stylesheet" href="./assets/css/admin-members.css">
   <script defer src="./core/navigation.js"></script>
   <script defer src="./core/config.js"></script>
   <script defer src="./core/api.js"></script>
   <script defer src="./modules/auth-session.js"></script>
+  <script defer src="./modules/admin-members.js"></script>
+  <script defer src="./modules/dashboard-summary.js"></script>
   <script defer src="./modules/account-preview.js"></script>
   <script defer src="./modules/registration-activities.js"></script>
   <script defer src="./modules/registration-photo.js"></script>
   <script defer src="./modules/member-directory.js"></script>
+  <script defer src="./modules/member-potential.js"></script>
+  <script defer src="./modules/organization.js"></script>
   <script defer src="./modules/registration-regions.js"></script>
   <script defer src="./modules/registration-steps.js"></script>
   <script defer src="./modules/own-profile.js"></script>
   <script defer src="./modules/gathering-infaq.js"></script>
   <script defer src="./modules/monthly-gathering.js"></script>
   <script defer src="./modules/gathering-attendance.js"></script>
+  <script defer src="./core/pwa.js"></script>
 </head>
 <body>
   <header class="header">
@@ -32,12 +43,13 @@
     </div>
   </header>
   <main class="container layout">
-    <nav id="menu" aria-label="Menu anggota" class="navigation">
+    <nav aria-label="Menu anggota" class="navigation">
       <a href="#beranda" aria-current="page">Beranda</a>
       <a href="#struktur">Struktur Organisasi</a>
       <a href="#anggota">Data Anggota</a>
       <a href="#silaturahmi">Silaturahmi Bulanan</a>
       <a href="#potensi">Potensi Anggota</a>
+      <a id="admin-member-link" href="#kelola-anggota" hidden>Admin</a>
       <a href="#profil">Profil Saya</a>
     </nav>
     <div>
@@ -70,6 +82,7 @@
             </dl>
             <div class="announcement-action">
               <button id="home-gathering-attend" class="button announcement-attend" type="button" aria-haspopup="dialog" aria-controls="gathering-attendance" disabled>Saya akan hadir</button>
+              <button id="home-gathering-attendees" class="button announcement-attend announcement-attendees" type="button" aria-haspopup="dialog" aria-controls="gathering-attendees-dialog" disabled>Lihat yang akan hadir</button>
             </div>
           </div>
         </section>
@@ -82,8 +95,107 @@
             <a href="#potensi"><span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#sprout"></use></svg></span>Potensi Anggota</a>
           </div>
         </section>
+        <section id="dashboard-summary" class="dashboard-summary panel" aria-labelledby="dashboard-summary-title" hidden>
+          <h2 id="dashboard-summary-title">Ringkasan IKPM Wonosobo</h2>
+          <p id="dashboard-summary-status" role="status"></p>
+          <button id="dashboard-summary-retry" class="button" type="button" hidden>Coba lagi</button>
+          <div id="dashboard-summary-data" hidden>
+            <div class="dashboard-metrics">
+              <dl class="dashboard-metric-total"><div><dt>Anggota</dt><dd id="dashboard-member-count"></dd></div></dl>
+              <dl><div><dt>Kecamatan</dt><dd id="dashboard-district-count"></dd></div></dl>
+              <dl class="dashboard-metric-gender">
+                <div><dt>Laki-laki</dt><dd id="dashboard-male-count"></dd></div>
+                <div><dt>Perempuan</dt><dd id="dashboard-female-count"></dd></div>
+              </dl>
+            </div>
+            <h3>Anggota per kecamatan</h3>
+            <p id="dashboard-district-empty" hidden>Belum ada anggota dengan kecamatan Wonosobo yang tercatat.</p>
+            <ul id="dashboard-district-chart" class="dashboard-chart" aria-label="Jumlah anggota per kecamatan"></ul>
+            <button id="dashboard-district-toggle" class="dashboard-chart-toggle" type="button" aria-controls="dashboard-district-chart" aria-expanded="false" hidden>Lihat semua kecamatan</button>
+          </div>
+        </section>
+        <footer class="dashboard-footer">
+          <p>Silaturahmi • Sinergi • Kolaborasi</p>
+          <p>Dikembangkan oleh <strong>are_d</strong> · <a href="https://qedstack.com/" target="_blank" rel="noopener noreferrer">qedstack.com</a></p>
+        </footer>
       </section>
-      <section id="struktur" class="view panel" hidden><h1>Struktur Organisasi</h1><p>Kepengurusan IKPM Gontor Cabang Wonosobo berdasarkan periode.</p></section>
+      <section id="kelola-anggota" class="view" hidden>
+        <header class="member-feature-heading admin-member-heading"><h1>Admin</h1><p>Daftar Anggota</p></header>
+        <div class="member-feature-card admin-member-search">
+          <label>
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#search"></use></svg>
+            <input id="admin-member-search" type="search" aria-label="Cari nama, username, atau tahun alumni" placeholder="Cari nama, username, atau tahun alumni" autocomplete="off">
+          </label>
+          <p id="admin-member-status" role="status"></p>
+          <button id="admin-member-retry" class="button" type="button" hidden>Coba lagi</button>
+        </div>
+        <ul id="admin-member-list" class="member-list"></ul>
+      </section>
+      <section id="detail-anggota-admin" class="view" hidden>
+        <header class="member-feature-heading admin-member-heading">
+          <a href="#kelola-anggota">← Daftar Anggota</a>
+          <h1 id="admin-member-detail-heading" tabindex="-1">Detail Anggota</h1>
+        </header>
+        <div class="member-feature-card admin-member-cover">
+          <div class="admin-member-avatar" aria-hidden="true">
+            <span id="admin-member-initials"></span>
+            <img id="admin-member-photo" alt="" hidden>
+          </div>
+          <div>
+            <h2 id="admin-member-title"></h2>
+            <p id="admin-member-subtitle"></p>
+            <p id="admin-member-detail-status" role="status"></p>
+            <button id="admin-member-detail-retry" class="button" type="button" hidden>Coba lagi</button>
+          </div>
+        </div>
+        <div id="admin-member-detail" class="admin-member-detail" hidden>
+          <section class="panel"><h2>Identitas &amp; alumni</h2><dl id="admin-member-identity"></dl></section>
+          <section class="panel"><h2>Domisili &amp; kontak</h2><dl id="admin-member-contact"></dl></section>
+          <section class="panel"><h2>Profesi &amp; aktivitas</h2><div id="admin-member-activities"></div></section>
+          <section class="panel"><h2>Media sosial</h2><dl id="admin-member-social"></dl></section>
+          <section class="panel"><h2>Akun</h2><dl id="admin-member-account"></dl>
+            <details id="admin-member-reset" hidden>
+              <summary>Reset password</summary>
+              <form id="admin-member-reset-form" method="dialog">
+                <p>Pastikan permintaan berasal dari pemilik akun. Setelah disimpan, sesi lama berakhir dan anggota masuk dengan password baru.</p>
+                <label>Password baru<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+                <label>Ulangi password baru<input name="confirmation" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+                <button class="button" type="submit">Simpan password baru</button>
+                <p id="admin-member-reset-status" role="status"></p>
+              </form>
+            </details>
+          </section>
+        </div>
+      </section>
+      <section id="struktur" class="view" hidden>
+        <header class="member-feature-heading"><h1>Struktur Organisasi</h1></header>
+        <section class="member-feature-card organization-cover" aria-labelledby="organization-title">
+          <span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#network"></use></svg></span>
+          <div>
+            <h2 id="organization-title">Susunan Formatur</h2>
+            <p>IKPM Cabang Wonosobo</p>
+          </div>
+          <label id="organization-period-picker" hidden>Periode <select id="organization-period"></select></label>
+        </section>
+        <p id="organization-status" role="status"></p>
+        <button id="organization-retry" class="button" type="button" hidden>Muat ulang</button>
+        <div id="organization-groups" class="organization-groups"></div>
+        <details id="organization-admin" class="panel organization-admin" hidden>
+          <summary>Kelola susunan formatur</summary>
+          <form id="organization-form">
+            <label>Periode<input name="period" placeholder="2026-2030" maxlength="9" required></label>
+            <label>Susunan formatur
+              <textarea name="roster" rows="10" maxlength="24000" required aria-describedby="organization-roster-hint" placeholder="Ketua&#10;1. Nama Pengurus 2015&#10;&#10;Bidang Dakwah&#10;1. Nama Pengurus"></textarea>
+            </label>
+            <p id="organization-roster-hint">Tempel daftar lengkap dengan judul kelompok dan nomor urut. Tahun alumni boleh dikosongkan. Simpan untuk mengganti susunan pada periode yang sedang diedit.</p>
+            <div class="organization-actions">
+              <button class="button" type="submit">Simpan susunan</button>
+              <button id="organization-new" class="button account-secondary" type="button">Periode baru</button>
+            </div>
+            <p id="organization-save-status" role="status"></p>
+          </form>
+        </details>
+      </section>
       <section id="anggota" class="view directory" hidden>
         <header class="member-feature-heading">
           <h1>Daftar Anggota</h1>
@@ -172,7 +284,56 @@
           <div class="gathering-list" id="gathering-infaq-host-list"></div>
         </section>
       </section>
-      <section id="potensi" class="view panel" hidden><h1>Potensi Anggota</h1><p>Direktori profesi, usaha, dan keahlian anggota.</p></section>
+      <section id="potensi" class="view" hidden>
+        <header class="member-feature-heading"><h1>Potensi Anggota</h1></header>
+        <div class="directory-filters member-feature-card">
+          <label class="directory-filter potential-search">
+            <span class="directory-filter-label">Cari nama, profesi, keahlian, atau usaha</span>
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#search"></use></svg>
+            <input id="potential-search" type="search" placeholder="Cari profesi, keahlian, atau usaha" autocomplete="off">
+          </label>
+          <label class="directory-filter">
+            <span class="directory-filter-label">Bidang profesi</span>
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#sprout"></use></svg>
+            <select id="potential-category"><option value="">Semua bidang</option></select>
+          </label>
+          <label class="directory-filter">
+            <span class="directory-filter-label">Kecamatan</span>
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#map-pin"></use></svg>
+            <select id="potential-district"><option value="">Semua kecamatan</option></select>
+          </label>
+        </div>
+        <p id="potential-status" class="directory-footer" role="status"></p>
+        <button id="potential-retry" class="button directory-clear-filter" type="button" hidden>Coba lagi</button>
+        <ul id="potential-list" class="member-list" aria-label="Hasil pencarian potensi"></ul>
+        <p class="directory-footer">Kelola aktivitas yang kamu bagikan di <a href="#profil">Profil Saya</a>.</p>
+        <template id="potential-card-template">
+          <li class="member-card potential-card">
+            <div class="potential-activity">
+              <span class="icon-box" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#briefcase-business"></use></svg></span>
+              <div>
+                <p class="member-profession" data-potential="category" hidden></p>
+                <h2></h2>
+                <p data-potential="work"></p>
+              </div>
+            </div>
+            <div class="potential-owner">
+              <span class="potential-initials" aria-hidden="true"></span>
+              <div>
+                <p class="potential-name" data-potential="member"></p>
+                <p class="potential-district" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#map-pin"></use></svg>
+                  <span data-potential="district"></span>
+                </p>
+              </div>
+            </div>
+            <div class="potential-expertise" hidden>
+              <p>Keahlian</p>
+              <p data-potential="expertise"></p>
+            </div>
+          </li>
+        </template>
+      </section>
       <section id="profil" class="view panel" hidden>
         <h1>Profil Saya</h1>
         <p id="session-status" role="status">Masuk untuk melihat akunmu.</p>
@@ -182,6 +343,7 @@
       </section>
       <section id="masuk" class="view account-page login-screen" hidden>
         <header class="login-identity">
+          <img class="login-logo" src="./assets/images/ikpm-wonosobo-login.jpg" width="320" height="213" alt="" decoding="async">
           <p class="login-brand">IKPM Connect</p>
           <p class="login-organization">IKPM Gontor Cabang Wonosobo</p>
           <p class="login-tagline">Silaturahmi • Sinergi • Kolaborasi</p>
@@ -189,6 +351,7 @@
         </header>
         <form class="panel account-form login-form" method="post" aria-labelledby="login-title">
           <h1 id="login-title" tabindex="-1">Masuk</h1>
+          <p id="login-session-notice" role="status" hidden></p>
           <fieldset disabled>
             <label>Username<input id="login-username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
             <div class="login-password">
@@ -202,6 +365,12 @@
           <p class="form-status" role="status"></p>
           <p class="account-switch">Belum punya akun? <a href="#buat-akun">Buat akun</a></p>
         </form>
+        <div class="login-install">
+          <button id="pwa-install" class="button login-install-button" type="button" hidden>
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#download"></use></svg>
+            Pasang aplikasi
+          </button>
+        </div>
         <footer class="login-credit">
           <p>Dikembangkan oleh <strong>are_d</strong></p>
           <a href="https://qedstack.com/" target="_blank" rel="noopener noreferrer">qedstack.com</a>
@@ -296,6 +465,7 @@
             <div id="registration-activities"></div>
             <button id="add-registration-activity" class="button account-secondary" type="button">Tambah aktivitas</button>
             <label class="directory-visibility"><input id="show-directory-profession" type="checkbox"> Tampilkan bidang profesi utama saya di Daftar Anggota</label>
+            <label class="directory-visibility"><input id="show-member-potential" type="checkbox"> Bagikan profesi, jabatan, instansi atau usaha, dan keahlian saya di Potensi Anggota</label>
           </fieldset>
           <fieldset disabled>
             <legend>Media sosial</legend>
@@ -335,6 +505,20 @@
       </template>
     </div>
   </main>
+  <dialog id="pwa-install-help" class="attendance-dialog" aria-labelledby="pwa-install-title">
+    <div class="attendance-heading">
+      <h2 id="pwa-install-title">Pasang IKPM Connect</h2>
+      <form method="dialog">
+        <button class="attendance-close" aria-label="Tutup petunjuk pemasangan">×</button>
+      </form>
+    </div>
+    <ul class="login-install-instructions">
+      <li data-install-device="desktop"><strong>Chrome.</strong> Klik ikon instal di bilah alamat jika tersedia, atau buka <strong>⋮ → Transmisikan, simpan, dan bagikan → Instal halaman sebagai aplikasi</strong>.</li>
+      <li data-install-device="desktop"><strong>Edge.</strong> Buka <strong>⋯ → Alat lainnya → Aplikasi → Instal situs ini sebagai aplikasi</strong>.</li>
+      <li data-install-device="android" hidden><strong>Android.</strong> Buka menu Chrome atau Edge, pilih opsi pemasangan jika tersedia, lalu konfirmasi. Buka kembali lewat ikon IKPM Connect di launcher.</li>
+      <li data-install-device="ios" hidden><strong>Safari di iPhone atau iPad.</strong> Ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.</li>
+    </ul>
+  </dialog>
   <dialog id="gathering-attendance" class="attendance-dialog" aria-labelledby="attendance-title">
     <div class="attendance-heading">
       <h2 id="attendance-title">Saya akan hadir</h2>
@@ -354,13 +538,24 @@
         <span class="attendance-money"><span aria-hidden="true">Rp</span><input id="attendance-infaq" type="text" inputmode="numeric" pattern="[0-9]+" title="Masukkan angka tanpa titik atau koma." placeholder="Contoh: 50000" aria-describedby="attendance-infaq-hint"></span>
       </label>
       <p id="attendance-infaq-hint">Boleh dikosongkan. Tidak ada pembayaran lewat formulir ini.</p>
+      <p>Namamu akan terlihat oleh anggota di daftar hadir. Nominal infaq tetap privat.</p>
       <button class="button" type="submit">Simpan konfirmasi</button>
       <p id="attendance-status" role="status"></p>
     </form>
   </dialog>
+  <dialog id="gathering-attendees-dialog" class="attendance-dialog" aria-labelledby="gathering-attendees-title">
+    <div class="attendance-heading">
+      <h2 id="gathering-attendees-title">Anggota yang akan hadir</h2>
+      <button id="gathering-attendees-close" class="attendance-close" type="button" aria-label="Tutup daftar hadir">×</button>
+    </div>
+    <p id="gathering-attendees-month" class="attendance-event"></p>
+    <p id="gathering-attendees-status" role="status"></p>
+    <ul id="gathering-attendees-list" class="attendance-roster"></ul>
+    <button id="gathering-attendees-retry" class="button" type="button" hidden>Coba lagi</button>
+  </dialog>
   <nav class="bottom-navigation" aria-label="Navigasi ponsel">
     <a href="#beranda" aria-current="page"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#house"></use></svg></span>Beranda</a>
-    <a href="#menu"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#grid-2x2"></use></svg></span>Menu</a>
+    <a id="mobile-admin-link" href="#kelola-anggota" hidden><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#grid-2x2"></use></svg></span>Admin</a>
     <a href="#profil"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#user-round"></use></svg></span>Profil Saya</a>
   </nav>
 </body>

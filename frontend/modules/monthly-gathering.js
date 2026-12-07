@@ -2,6 +2,7 @@ const gatheringPage = document.querySelector('#silaturahmi');
 const gatheringApplication = document.querySelector('#gathering-application');
 const gatheringLocationStatus = document.querySelector('#gathering-location-status');
 const gatheringForm = document.querySelector('#gathering-form');
+const gatheringMonth = document.querySelector('#gathering-month');
 const gatheringSubmit = gatheringForm.querySelector('button');
 const gatheringSubmitStatus = document.querySelector('#gathering-submit-status');
 const gatheringSchedule = document.querySelector('#gathering-schedule-list');
@@ -18,6 +19,7 @@ const gatheringHome = document.querySelector('#beranda');
 const gatheringHomeStatus = document.querySelector('#home-gathering-status');
 const gatheringHomeDetails = document.querySelector('#home-gathering-details');
 const gatheringHomeAttend = document.querySelector('#home-gathering-attend');
+const gatheringHomeAttendees = document.querySelector('#home-gathering-attendees');
 const gatheringLocationFields = new Map([
   ['address', document.querySelector('#gathering-address')],
   ['maps_url', document.querySelector('#gathering-maps')],
@@ -82,11 +84,21 @@ function gatheringMonthLabel(month) {
     .format(new Date(month + '-15T00:00:00Z'));
 }
 
+function updateGatheringMonthMinimum(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit',
+  }).formatToParts(now);
+  const year = parts.find(part => part.type === 'year').value;
+  const month = parts.find(part => part.type === 'month').value;
+  gatheringMonth.min = year + '-' + month;
+}
+
 async function loadHomeGathering() {
   const token = browserSessionToken;
   const version = ++homeGatheringVersion;
   homeGatheringEventId = '';
   gatheringHomeAttend.disabled = true;
+  gatheringHomeAttendees.disabled = true;
   gatheringHomeAttend.textContent = 'Saya akan hadir';
   if (!browserSessionReady || memberFeaturesAvailable !== true || !token) {
     gatheringHomeDetails.hidden = true;
@@ -113,6 +125,8 @@ async function loadHomeGathering() {
     document.querySelector('#home-gathering-address').textContent = next.address;
     homeGatheringEventId = next.eventId ?? '';
     gatheringHomeAttend.disabled = !homeGatheringEventId;
+    gatheringHomeAttendees.disabled = !homeGatheringEventId ||
+      typeof document.querySelector('#gathering-attendees-dialog').showModal !== 'function';
     gatheringHomeStatus.textContent = '';
     gatheringHomeDetails.hidden = false;
   } catch {
@@ -177,9 +191,12 @@ function createGatheringReviewCard(row) {
         const result = await requestApi('gathering.decide', { token, requestId: row.requestId, decision });
         if (token !== browserSessionToken) return;
         if (!result.ok) {
-          gatheringReviewStatus.textContent = result.error === 'REQUEST_ALREADY_DECIDED'
-            ? 'Pengajuan ini sudah ditinjau pengurus lain.'
-            : 'Keputusan belum tersimpan.';
+          const messages = {
+            REQUEST_ALREADY_DECIDED: 'Pengajuan ini sudah ditinjau pengurus lain.',
+            GATHERING_MONTH_ALREADY_APPROVED: 'Tuan rumah untuk ' + gatheringMonthLabel(row.month) + ' sudah disetujui. Pengajuan ini masih menunggu.',
+            GATHERING_MONTH_PASSED: 'Bulan kegiatan sudah lewat. Pengajuan ini hanya bisa ditolak.',
+          };
+          gatheringReviewStatus.textContent = messages[result.error] || 'Keputusan belum tersimpan.';
           return;
         }
         await loadGatherings(decision === 'APPROVED' ? 'Pengajuan disetujui.' : 'Pengajuan ditolak.');
@@ -272,22 +289,31 @@ gatheringForm.addEventListener('submit', async event => {
   event.preventDefault();
   const token = browserSessionToken;
   if (!token || !browserSessionReady || memberFeaturesAvailable !== true || gatheringSubmit.disabled) return;
+  updateGatheringMonthMinimum();
+  if (gatheringMonth.value && gatheringMonth.value < gatheringMonth.min) {
+    gatheringSubmitStatus.textContent = 'Pilih bulan ini atau bulan berikutnya.';
+    gatheringMonth.focus();
+    return;
+  }
   gatheringSubmit.disabled = true;
   gatheringSubmitStatus.textContent = 'Mengirim pengajuan…';
   try {
     gatheringRequestId ??= crypto.randomUUID();
     const result = await requestApi('gathering.submit', {
       token, requestId: gatheringRequestId,
-      month: document.querySelector('#gathering-month').value,
+      month: gatheringMonth.value,
       address: gatheringLocationFields.get('address').value,
       maps_url: gatheringLocationFields.get('maps_url').value,
       notes: document.querySelector('#gathering-notes').value,
     });
     if (token !== browserSessionToken) return;
     if (!result.ok) {
-      gatheringSubmitStatus.textContent = result.error === 'INVALID_GATHERING'
-        ? 'Periksa bulan, alamat, dan tautan Google Maps.'
-        : 'Pengajuan belum terkonfirmasi. Coba lagi dengan isian yang sama.';
+      const messages = {
+        INVALID_GATHERING: 'Periksa bulan, alamat, dan tautan Google Maps.',
+        GATHERING_MONTH_PASSED: 'Bulan tersebut sudah lewat. Pilih bulan ini atau bulan berikutnya.',
+      };
+      if (result.error === 'GATHERING_MONTH_PASSED') updateGatheringMonthMinimum();
+      gatheringSubmitStatus.textContent = messages[result.error] || 'Pengajuan belum terkonfirmasi. Coba lagi dengan isian yang sama.';
       return;
     }
     gatheringApplication.open = false;
@@ -301,7 +327,10 @@ gatheringForm.addEventListener('submit', async event => {
   }
 });
 
-gatheringApplication.addEventListener('toggle', fillGatheringLocation);
+gatheringApplication.addEventListener('toggle', () => {
+  if (gatheringApplication.open) updateGatheringMonthMinimum();
+  fillGatheringLocation();
+});
 window.addEventListener('hashchange', () => {
   fillGatheringLocation();
   loadGatherings();
@@ -326,6 +355,7 @@ window.addEventListener('ikpm-session-change', () => {
   loadHomeGathering();
 });
 gatheringSubmit.disabled = false;
+updateGatheringMonthMinimum();
 fillGatheringLocation();
 loadGatherings();
 loadHomeGathering();

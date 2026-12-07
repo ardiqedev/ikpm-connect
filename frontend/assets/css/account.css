@@ -127,6 +127,15 @@
   content: "";
 }
 
+.login-logo {
+  display: block;
+  width: clamp(7rem, 29vw, 8rem);
+  height: auto;
+  margin: 0 auto .75rem;
+  border-radius: .8rem;
+  background: white;
+}
+
 .login-brand {
   font-family: Georgia, serif;
   font-size: clamp(2rem, 8vw, 3.4rem);
@@ -136,6 +145,7 @@
 }
 
 .login-organization { margin-top: .45rem; font-size: clamp(.9rem, 3.7vw, 1.12rem); font-weight: 600; }
+#login-session-notice { padding: .65rem .8rem; border-radius: .5rem; background: #f9e8e7; color: #842b30; }
 .login-tagline { margin-top: .35rem; font-size: .8rem; color: #d8eee1; }
 .login-motto { margin-top: .85rem; font: italic clamp(.9rem, 3.6vw, 1.12rem)/1.45 Georgia, serif; }
 .login-motto::before {
@@ -177,5 +187,23 @@
   color: var(--muted);
 }
 .login-password-toggle:hover { color: var(--green); background: #e7f1e9; }
+.login-install { display: flex; justify-content: center; margin-inline: 1rem; }
+.login-install .login-install-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-top: .85rem;
+  min-height: 2.65rem;
+  border-color: #a9c5b4;
+  background: transparent;
+  color: var(--green);
+  font-size: .9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.login-install .login-install-button:hover { background: #e7f1e9; }
+.login-install .login-install-button[hidden] { display: none; }
+.login-install-instructions { margin: .8rem 0 0; padding-inline-start: 1.2rem; }
+.login-install-instructions li + li { margin-top: .6rem; }
 .login-credit { margin: 1.15rem 1rem 0; color: var(--muted); text-align: center; font-size: .84rem; }
 .login-credit a { font-weight: 650; }

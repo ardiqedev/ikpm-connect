@@ -111,3 +111,78 @@ function closeUnavailableAttendance() {
 
 window.addEventListener('hashchange', closeUnavailableAttendance);
 window.addEventListener('ikpm-session-change', closeUnavailableAttendance);
+
+const gatheringAttendeesDialog = document.querySelector('#gathering-attendees-dialog');
+const gatheringAttendeesMonth = document.querySelector('#gathering-attendees-month');
+const gatheringAttendeesStatus = document.querySelector('#gathering-attendees-status');
+const gatheringAttendeesList = document.querySelector('#gathering-attendees-list');
+const gatheringAttendeesRetry = document.querySelector('#gathering-attendees-retry');
+let gatheringAttendeesRequest = 0;
+
+function canViewGatheringAttendees() {
+  return Boolean(!gatheringHome.hidden && !gatheringHomeDetails.hidden && browserSessionReady &&
+    memberFeaturesAvailable === true && browserSessionToken && homeGatheringEventId);
+}
+
+async function loadGatheringAttendees() {
+  if (!gatheringAttendeesDialog.open || !canViewGatheringAttendees()) return;
+  const token = browserSessionToken;
+  const eventId = homeGatheringEventId;
+  const request = ++gatheringAttendeesRequest;
+  const isCurrent = () => request === gatheringAttendeesRequest && gatheringAttendeesDialog.open &&
+    token === browserSessionToken && eventId === homeGatheringEventId && canViewGatheringAttendees();
+  gatheringAttendeesRetry.hidden = true;
+  gatheringAttendeesList.replaceChildren();
+  gatheringAttendeesStatus.textContent = 'Memuat daftar hadir…';
+  try {
+    const result = await requestApi('gathering.attendance.list', { token, eventId });
+    if (!isCurrent()) return;
+    if (!result.ok) {
+      if (result.error === 'ATTENDANCE_CLOSED') {
+        gatheringAttendeesStatus.textContent = 'Daftar hadir untuk acara ini sudah ditutup.';
+        return;
+      }
+      if (result.error === 'SESSION_INVALID' || result.error === 'PROFILE_REQUIRED') {
+        gatheringAttendeesStatus.textContent = 'Masuk dengan profil lengkap untuk melihat daftar hadir.';
+        return;
+      }
+      throw new Error('Attendance list unavailable');
+    }
+    const attendees = result.attendees;
+    if (!Array.isArray(attendees)) throw new Error('Invalid attendance list');
+    gatheringAttendeesStatus.textContent = attendees.length ?
+      attendees.length + ' anggota sudah konfirmasi.' : 'Belum ada anggota yang konfirmasi.';
+    gatheringAttendeesList.replaceChildren(...attendees.map(({ name }) => {
+      const item = document.createElement('li');
+      item.textContent = name;
+      return item;
+    }));
+  } catch {
+    if (!isCurrent()) return;
+    gatheringAttendeesStatus.textContent = 'Daftar hadir belum bisa dimuat.';
+    gatheringAttendeesRetry.hidden = false;
+  }
+}
+
+gatheringHomeAttendees.addEventListener('click', () => {
+  if (!canViewGatheringAttendees() || gatheringAttendeesDialog.open ||
+      typeof gatheringAttendeesDialog.showModal !== 'function') return;
+  gatheringAttendeesMonth.textContent = document.querySelector('#home-gathering-month').textContent;
+  gatheringAttendeesDialog.showModal();
+  loadGatheringAttendees();
+});
+document.querySelector('#gathering-attendees-close').addEventListener('click', () => gatheringAttendeesDialog.close());
+gatheringAttendeesRetry.addEventListener('click', loadGatheringAttendees);
+gatheringAttendeesDialog.addEventListener('close', () => {
+  if (gatheringAttendeesDialog.open) return;
+  ++gatheringAttendeesRequest;
+  gatheringAttendeesList.replaceChildren();
+  gatheringAttendeesStatus.textContent = '';
+});
+
+function closeGatheringAttendees() {
+  if (gatheringAttendeesDialog.open) gatheringAttendeesDialog.close();
+}
+
+window.addEventListener('hashchange', closeGatheringAttendees);
+window.addEventListener('ikpm-session-change', closeGatheringAttendees);

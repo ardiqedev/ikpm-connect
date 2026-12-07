@@ -72,6 +72,15 @@
 .attendance-money input { padding-inline-start: 2.2rem; }
 .attendance-fields .button { min-height: 2.8rem; }
 
+#gathering-attendees-month { font-weight: 700; color: var(--green); }
+#gathering-attendees-status { color: var(--muted); font-size: .9rem; }
+#gathering-attendees-retry { margin-top: .75rem; }
+#gathering-attendees-retry[hidden] { display: none; }
+.attendance-roster { list-style: none; margin: .5rem 0 0; padding: 0; }
+.attendance-roster:empty { display: none; }
+.attendance-roster li { padding: .55rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.attendance-roster li:last-child { border-bottom: 0; }
+
 @media (max-width: 37.999rem) {
   .attendance-dialog {
     width: 100%;

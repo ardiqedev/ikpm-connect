@@ -73,6 +73,39 @@
   color: var(--green);
   font-size: .85rem;
 }
+.potential-search { grid-column: 1 / -1; }
+.potential-card {
+  display: grid;
+  gap: .85rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  box-shadow: 0 .3rem 1rem #1247370d;
+}
+.potential-activity, .potential-owner { display: flex; align-items: center; gap: .75rem; }
+.potential-activity > div, .potential-owner > div { min-width: 0; }
+.potential-activity .icon-box { background: #e4efe5; }
+.potential-card h2 { color: var(--green); font-size: 1.2rem; line-height: 1.25; }
+.potential-card .member-profession:not([hidden]) { margin: 0 0 .3rem; }
+.potential-card [data-potential="work"]:not(:empty) { margin-top: .25rem; }
+.potential-card [data-potential="work"]:empty { display: none; }
+.potential-owner { padding-top: .75rem; border-top: 1px solid var(--line); }
+.potential-initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #e4efe5;
+  color: var(--green);
+  font-weight: 750;
+  font-size: .8rem;
+}
+.potential-card .potential-name { color: var(--ink); font-weight: 650; }
+.potential-district:not([hidden]) { display: flex; align-items: center; gap: .25rem; }
+.potential-district .icon { width: 1rem; height: 1rem; }
+.potential-expertise { border-radius: .65rem; padding: .65rem .8rem; background: #eef5ee; }
+.potential-expertise p:first-child { color: var(--green); font-weight: 700; margin-bottom: .12rem; }
 
 @media (min-width: 38rem) {
   .directory-filters { grid-template-columns: minmax(0, 1fr) minmax(0, .65fr); }

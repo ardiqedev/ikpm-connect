@@ -133,7 +133,7 @@ async function loadMemberDirectory(refresh = false) {
   try {
     const { ok, members, error } = await requestApi('members.list', { token });
     if (token !== browserSessionToken || memberFeaturesAvailable !== true) return;
-    if (error === 'PROFILE_REQUIRED' || error === 'SESSION_INVALID') {
+    if (error === 'PROFILE_REQUIRED') {
       setMemberFeatureAccess(false);
       return;
     }

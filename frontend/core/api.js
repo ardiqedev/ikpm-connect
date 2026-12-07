@@ -8,10 +8,15 @@ async function requestApi(action, data) {
   const response = await fetch(appConfig.apiUrl.trim(), {
     method: 'POST',
     credentials: 'omit',
+    cache: 'no-store',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
     body: JSON.stringify({ action, data }),
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error('HTTP ' + response.status);
-  return response.json();
+  const result = await response.json();
+  if (result?.error === 'SESSION_INVALID' && data?.token && action !== 'auth.logout') {
+    expireBrowserSession(data.token);
+  }
+  return result;
 }

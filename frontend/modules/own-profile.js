@@ -38,17 +38,12 @@ async function openOwnProfile() {
       loadRegistrationRegions(),
     ]);
     if (token !== browserSessionToken || !browserSessionReady) return;
-    if (result.error === 'SESSION_INVALID') {
-      browserSessionToken = '';
-      persistBrowserSession('');
-      showBrowserSession('', 'Sesi berakhir. Silakan masuk lagi.');
-      return;
-    }
     if (!result.ok) throw new Error('Profile unavailable');
 
     const profile = result.profile ?? {};
     document.querySelector('#show-directory-photo').checked = result.visibility?.photo === true;
     document.querySelector('#show-directory-profession').checked = result.visibility?.profession === true;
+    document.querySelector('#show-member-potential').checked = result.visibility?.potential === true;
     for (const input of registrationForm.querySelectorAll('[data-profile]')) {
       if ([regionRegency, regionDistrict, regionVillage].includes(input)) continue;
       input.value = profile[input.dataset.profile] ?? '';

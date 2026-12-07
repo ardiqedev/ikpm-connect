@@ -130,6 +130,7 @@ for (const form of document.querySelectorAll('.account-form')) {
       const visibility = {
         photo: form.querySelector('#show-directory-photo').checked,
         profession: form.querySelector('#show-directory-profession').checked,
+        potential: form.querySelector('#show-member-potential').checked,
       };
       const result = await requestApi('profile.save', { token, profile, activities, visibility });
       if (token !== browserSessionToken) return;

@@ -1,15 +1,19 @@
 ﻿const views = [...document.querySelectorAll('.view')];
-const menu = document.querySelector('.navigation');
-const content = document.querySelector('.layout > div');
 const navigationLinks = document.querySelectorAll('.navigation a, .bottom-navigation a');
-const memberRoutes = new Set(['menu', 'struktur', 'anggota', 'silaturahmi', 'potensi']);
+const adminMemberRoutes = new Set(['kelola-anggota', 'detail-anggota-admin']);
+const homeFeatureRoutes = new Set(['struktur', 'anggota', 'silaturahmi', 'potensi']);
+const adminMemberLink = document.querySelector('#admin-member-link');
+const mobileAdminLink = document.querySelector('#mobile-admin-link');
 const profileAccessNotice = document.querySelector('#profile-access-notice');
 const startupSessionStatus = document.querySelector('#startup-session-status');
 let memberFeaturesAvailable = null;
 let navigationSignedIn = null;
+let navigationIsAdmin = false;
 
-function setNavigationSession(signedIn, hasProfile) {
+function setNavigationSession(signedIn, hasProfile, isAdmin) {
   navigationSignedIn = signedIn;
+  if (signedIn === false) profileAccessNotice.hidden = true;
+  navigationIsAdmin = signedIn === true && isAdmin === true;
   setMemberFeatureAccess(signedIn === null ? null : hasProfile);
 }
 
@@ -21,7 +25,18 @@ function setMemberFeatureAccess(allowed) {
 
 function showView() {
   let requestedId = location.hash.slice(1);
-  if (memberRoutes.has(requestedId) && memberFeaturesAvailable !== true) {
+  const adminAccess = navigationIsAdmin && memberFeaturesAvailable === true;
+  adminMemberLink.hidden = !adminAccess;
+  mobileAdminLink.hidden = !adminAccess;
+  if (requestedId === 'menu') {
+    requestedId = navigationSignedIn === true ? 'beranda' : '';
+    if (navigationSignedIn !== null) history.replaceState(history.state, '', requestedId ? '#beranda' : '#masuk');
+  }
+  if (adminMemberRoutes.has(requestedId) && !adminAccess) {
+    requestedId = navigationSignedIn === true ? 'profil' : '';
+    if (navigationSignedIn !== null) history.replaceState(history.state, '', requestedId ? '#profil' : '#masuk');
+  }
+  if (homeFeatureRoutes.has(requestedId) && memberFeaturesAvailable !== true) {
     requestedId = 'profil';
     if (memberFeaturesAvailable === false) {
       profileAccessNotice.hidden = false;
@@ -32,24 +47,25 @@ function showView() {
   const defaultId = navigationSignedIn ? 'beranda' : 'masuk';
   const activeView = startupPending ? null :
     views.find(view => view.id === requestedId) ?? views.find(view => view.id === defaultId);
-  const menuOpen = requestedId === 'menu';
+  const activeId = activeView?.id;
 
   startupSessionStatus.hidden = !startupPending;
-  document.body.classList.toggle('login-page', activeView?.id === 'masuk');
-  document.body.classList.toggle('home-page', !menuOpen && activeView?.id === 'beranda');
+  document.body.classList.toggle('login-page', activeId === 'masuk');
+  document.body.classList.toggle('home-page', activeId === 'beranda');
   document.body.classList.toggle('member-feature-page',
-    !menuOpen && ['anggota', 'silaturahmi'].includes(activeView?.id));
-  menu.classList.toggle('navigation-open', menuOpen);
-  content.hidden = menuOpen;
+    homeFeatureRoutes.has(activeId) || adminMemberRoutes.has(activeId));
 
   for (const view of views) {
     view.hidden = view !== activeView;
   }
 
   for (const link of navigationLinks) {
-    const inMemberMenu = link.hash === '#menu' && memberRoutes.has(activeView?.id);
-    if (inMemberMenu || link.hash === (menuOpen ? '#menu' : '#' + activeView?.id)) {
+    const inAdmin = link.hash === '#kelola-anggota' && adminMemberRoutes.has(activeId);
+    const inHome = link.hash === '#beranda' && link.closest('.bottom-navigation') && homeFeatureRoutes.has(activeId);
+    if (link.hash === '#' + activeId) {
       link.setAttribute('aria-current', 'page');
+    } else if (inAdmin || inHome) {
+      link.setAttribute('aria-current', 'location');
     } else {
       link.removeAttribute('aria-current');
     }
