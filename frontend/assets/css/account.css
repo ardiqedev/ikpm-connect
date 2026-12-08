@@ -207,3 +207,7 @@
 .login-install-instructions li + li { margin-top: .6rem; }
 .login-credit { margin: 1.15rem 1rem 0; color: var(--muted); text-align: center; font-size: .84rem; }
 .login-credit a { font-weight: 650; }
+
+.signup-success h2 { color: var(--green); font-size: 1.35rem; }
+.signup-success p { margin: .5rem 0 1rem; overflow-wrap: anywhere; }
+.signup-success .button { width: 100%; min-height: 2.8rem; font-weight: 700; cursor: pointer; }

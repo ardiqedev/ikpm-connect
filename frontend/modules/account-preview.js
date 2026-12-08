@@ -1,3 +1,13 @@
+const signupSuccess = document.querySelector('#signup-success');
+const signupSuccessUsername = document.querySelector('#signup-success-username');
+
+document.querySelector('#signup-success-login').addEventListener('click', () => {
+  document.querySelector('#login-username').value = signupSuccessUsername.textContent;
+  document.querySelector('#login-password').value = '';
+  signupSuccess.close();
+  location.hash = '#masuk';
+});
+
 function validateRegistrationWhatsApp(input) {
   const phone = input.value.replaceAll(' ', '');
   input.setCustomValidity(/^\+?[0-9]{8,15}$/.test(phone) ? '' : 'Masukkan nomor WhatsApp dengan 8–15 digit.');
@@ -67,8 +77,10 @@ for (const form of document.querySelectorAll('.account-form')) {
         username.value = result.username;
         form.classList.add('preview-checked');
         status.textContent = 'Akun berhasil dibuat.';
-        status.classList.add('save-toast');
-        setTimeout(() => status.classList.remove('save-toast'), 5000);
+        if (!form.closest('.view').hidden && typeof signupSuccess.showModal === 'function' && !signupSuccess.open) {
+          signupSuccessUsername.textContent = result.username;
+          signupSuccess.showModal();
+        }
       } catch {
         status.textContent = 'Pembuatan akun belum terkonfirmasi. Periksa koneksi dan coba lagi.';
       } finally {
