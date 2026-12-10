@@ -4,6 +4,7 @@ const profileLoginLink = document.querySelector('#profile-login');
 const profileEditLink = document.querySelector('#profile-edit-link');
 const accountLogout = document.querySelector('#account-logout');
 const loginSessionNotice = document.querySelector('#login-session-notice');
+const homeGreeting = document.querySelector('#home-greeting');
 let browserSessionToken = '';
 let browserSessionReady = false;
 let browserSessionChecking = Boolean(readBrowserSession());
@@ -27,7 +28,12 @@ function persistBrowserSession(token) {
   }
 }
 
-function showBrowserSession(username, message, hasProfile = false, role = '') {
+function showHomeGreeting(displayName) {
+  const name = typeof displayName === 'string' ? displayName.trim() : '';
+  homeGreeting.textContent = name ? 'Assalamu’alaikum, ' + name + '!' : 'Assalamu’alaikum!';
+}
+
+function showBrowserSession(username, message, hasProfile = false, role = '', displayName = '') {
   browserSessionReady = Boolean(username);
   browserSessionIsAdmin = browserSessionReady && role === 'ADMIN';
   profileLoginLink.hidden = Boolean(username);
@@ -35,6 +41,7 @@ function showBrowserSession(username, message, hasProfile = false, role = '') {
   if (!username) profileEditLink.querySelector('a').textContent = 'Isi atau edit profil';
   accountLogout.hidden = !username;
   profileSessionStatus.textContent = message || (username ? 'Masuk sebagai ' + username + '.' : 'Masuk untuk melihat akunmu.');
+  showHomeGreeting(hasProfile ? displayName : '');
   setNavigationSession(browserSessionChecking ? null : browserSessionReady, hasProfile, browserSessionIsAdmin);
   window.dispatchEvent(new Event('ikpm-session-change'));
 }
@@ -61,7 +68,8 @@ function openBrowserSession(result) {
   loginSessionNotice.hidden = true;
   const persisted = persistBrowserSession(browserSessionToken);
   showBrowserSession(result.username, persisted ? '' :
-    'Masuk sebagai ' + result.username + '. Browser ini tidak mengizinkan penyimpanan sesi.', result.hasProfile === true, result.role);
+    'Masuk sebagai ' + result.username + '. Browser ini tidak mengizinkan penyimpanan sesi.',
+    result.hasProfile === true, result.role, result.displayName);
 }
 
 async function restoreBrowserSession() {
@@ -79,7 +87,7 @@ async function restoreBrowserSession() {
     if (browserSessionToken !== token) return;
     browserSessionChecking = false;
     if (result.ok && typeof result.username === 'string') {
-      showBrowserSession(result.username, '', result.hasProfile === true, result.role);
+      showBrowserSession(result.username, '', result.hasProfile === true, result.role, result.displayName);
     } else {
       showBrowserSession('', 'Sesi belum bisa diperiksa. Muat ulang saat koneksi tersedia.');
     }

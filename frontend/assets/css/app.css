@@ -18,7 +18,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-o
 .container { width: min(100% - 2rem, 72rem); margin-inline: auto; }
 .header { background: white; border-bottom: 1px solid var(--line); }
 .header-row { display: flex; align-items: center; gap: .75rem; min-height: 4rem; justify-content: space-between; flex-wrap: wrap; padding-block: .5rem; }
-.brand { text-decoration: none; font-weight: 650; font-size: 1.2rem; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; font-weight: 700; font-size: 1.2rem; }
+.brand-icon { display: block; flex: none; width: 1.875rem; height: 1.875rem; border: 1px solid #d8e9de; border-radius: .48rem; background: white; }
 .button { display: inline-block; padding: .55rem .9rem; border: 1px solid transparent; border-radius: .5rem; background: var(--green); color: white; text-decoration: none; font: inherit; }
 .button:disabled { opacity: .65; }
 .header-logout[hidden] { display: none; }

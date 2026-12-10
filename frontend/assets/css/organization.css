@@ -35,6 +35,10 @@
 .organization-group small { display: block; color: var(--muted); }
 .organization-admin { margin-top: 1.25rem; }
 .organization-admin form { display: grid; gap: .75rem; margin-top: .85rem; }
-.organization-admin textarea { width: 100%; padding: .65rem; border: 1px solid var(--line); border-radius: .5rem; font: inherit; resize: vertical; }
 .organization-admin p { margin: 0; font-size: .9rem; }
 .organization-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.organization-assignment-note { margin-bottom: 1rem; }
+#organization-assignment { margin: 0 0 1rem; }
+#organization-assignment fieldset { margin: 0; }
+#organization-assignment [hidden] { display: none; }
+#organization-assignment-status:empty { display: none; }

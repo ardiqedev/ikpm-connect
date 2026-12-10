@@ -99,6 +99,8 @@
 /* Dedicated sign-in layout */
 .login-page { padding-bottom: 0; }
 .login-page .header, .login-page .navigation, .login-page .bottom-navigation { display: none; }
+.session-pending .header, .session-pending .navigation, .session-pending .bottom-navigation { display: none; }
+.session-pending .layout { display: block; padding-block: 2rem; text-align: center; }
 .login-page .layout { display: block; width: 100%; padding: 0; }
 .login-screen { max-width: none; min-height: 100dvh; padding-bottom: 1.75rem; }
 

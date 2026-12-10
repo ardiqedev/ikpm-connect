@@ -1,9 +1,11 @@
 ﻿const views = [...document.querySelectorAll('.view')];
 const navigationLinks = document.querySelectorAll('.navigation a, .bottom-navigation a');
 const adminMemberRoutes = new Set(['kelola-anggota', 'detail-anggota-admin']);
-const homeFeatureRoutes = new Set(['struktur', 'anggota', 'silaturahmi', 'potensi']);
+const homeFeatureRoutes = new Set(['struktur', 'anggota', 'silaturahmi', 'potensi', 'program-kerja', 'notulen-rapat']);
+const publicRoutes = new Set(['masuk', 'buat-akun']);
 const adminMemberLink = document.querySelector('#admin-member-link');
 const mobileAdminLink = document.querySelector('#mobile-admin-link');
+const mobileNotesLink = document.querySelector('#mobile-notes-link');
 const profileAccessNotice = document.querySelector('#profile-access-notice');
 const startupSessionStatus = document.querySelector('#startup-session-status');
 let memberFeaturesAvailable = null;
@@ -24,32 +26,35 @@ function setMemberFeatureAccess(allowed) {
 }
 
 function showView() {
-  let requestedId = location.hash.slice(1);
+  const currentId = location.hash.slice(1);
+  let requestedId = currentId;
+  const startupPending = navigationSignedIn === null;
+  const signedIn = navigationSignedIn === true;
+  const defaultId = signedIn ? (memberFeaturesAvailable === true ? 'beranda' : 'profil') : 'masuk';
   const adminAccess = navigationIsAdmin && memberFeaturesAvailable === true;
   adminMemberLink.hidden = !adminAccess;
   mobileAdminLink.hidden = !adminAccess;
-  if (requestedId === 'menu') {
-    requestedId = navigationSignedIn === true ? 'beranda' : '';
-    if (navigationSignedIn !== null) history.replaceState(history.state, '', requestedId ? '#beranda' : '#masuk');
-  }
-  if (adminMemberRoutes.has(requestedId) && !adminAccess) {
-    requestedId = navigationSignedIn === true ? 'profil' : '';
-    if (navigationSignedIn !== null) history.replaceState(history.state, '', requestedId ? '#profil' : '#masuk');
-  }
-  if (homeFeatureRoutes.has(requestedId) && memberFeaturesAvailable !== true) {
-    requestedId = 'profil';
-    if (memberFeaturesAvailable === false) {
+  mobileNotesLink.hidden = memberFeaturesAvailable !== true;
+  if (!startupPending) {
+    if (!signedIn && !publicRoutes.has(requestedId)) {
+      requestedId = 'masuk';
+    } else if (!requestedId || requestedId === 'menu' || (signedIn && requestedId === 'masuk')) {
+      requestedId = defaultId;
+    } else if (memberFeaturesAvailable !== true &&
+      (requestedId === 'beranda' || homeFeatureRoutes.has(requestedId) || adminMemberRoutes.has(requestedId))) {
+      requestedId = 'profil';
       profileAccessNotice.hidden = false;
-      history.replaceState(history.state, '', '#profil');
+    } else if (adminMemberRoutes.has(requestedId) && !adminAccess) {
+      requestedId = 'profil';
     }
+    if (requestedId !== currentId) history.replaceState(history.state, '', '#' + requestedId);
   }
-  const startupPending = !requestedId && navigationSignedIn === null;
-  const defaultId = navigationSignedIn ? 'beranda' : 'masuk';
   const activeView = startupPending ? null :
     views.find(view => view.id === requestedId) ?? views.find(view => view.id === defaultId);
   const activeId = activeView?.id;
 
   startupSessionStatus.hidden = !startupPending;
+  document.body.classList.toggle('session-pending', startupPending);
   document.body.classList.toggle('login-page', activeId === 'masuk');
   document.body.classList.toggle('home-page', activeId === 'beranda');
   document.body.classList.toggle('member-feature-page',
@@ -61,7 +66,8 @@ function showView() {
 
   for (const link of navigationLinks) {
     const inAdmin = link.hash === '#kelola-anggota' && adminMemberRoutes.has(activeId);
-    const inHome = link.hash === '#beranda' && link.closest('.bottom-navigation') && homeFeatureRoutes.has(activeId);
+    const inHome = link.hash === '#beranda' && link.closest('.bottom-navigation') &&
+      homeFeatureRoutes.has(activeId) && !['program-kerja', 'notulen-rapat'].includes(activeId);
     if (link.hash === '#' + activeId) {
       link.setAttribute('aria-current', 'page');
     } else if (inAdmin || inHome) {

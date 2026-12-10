@@ -113,7 +113,7 @@ for (const form of document.querySelectorAll('.account-form')) {
         passwords[0].value = '';
         openBrowserSession(result);
         status.textContent = '';
-        location.hash = '#profil';
+        location.hash = result.hasProfile === true ? '#beranda' : '#profil';
       } catch {
         status.textContent = 'Belum bisa masuk. Periksa koneksi dan coba lagi.';
       } finally {
@@ -160,6 +160,7 @@ for (const form of document.querySelectorAll('.account-form')) {
       }
 
       status.textContent = 'Profil berhasil disimpan.';
+      showHomeGreeting(profile.nickname?.trim() || profile.full_name);
       setMemberFeatureAccess(true);
       document.querySelector('#profile-form-heading').textContent = 'Edit Profil';
       document.querySelector('#profile-edit-link a').textContent = 'Edit Profil';

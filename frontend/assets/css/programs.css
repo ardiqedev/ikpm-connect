@@ -1,0 +1,73 @@
+.program-section { margin-top: clamp(1rem, 3vw, 1.65rem); }
+.program-section h2, #program-editor h2 { font-size: clamp(1.1rem, 2vw, 1.35rem); }
+.program-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: .65rem; }
+.program-heading a { font-size: .875rem; font-weight: 650; }
+.program-list { display: grid; gap: .9rem; margin-top: .75rem; }
+.program-card { overflow: hidden; padding: 0; border-radius: 1rem; box-shadow: 0 .25rem .75rem #123f2f0a; }
+.program-card-home { background: #f2f7f2; border-color: #d6e7dc; }
+.program-card-body { display: grid; gap: .85rem; padding: clamp(1rem, 3vw, 1.35rem); overflow-wrap: anywhere; }
+.program-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.program-card h3 { margin: 0; color: var(--green); font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.25; }
+.program-card-status { flex: none; padding: .22rem .55rem; border-radius: 999px; background: #f4ecd8; color: #614815; font-size: .78rem; font-weight: 700; }
+.program-card-metadata { display: grid; gap: .55rem 1.15rem; margin: 0; padding: 0; list-style: none; }
+.program-card-metadata li { display: flex; align-items: flex-start; gap: .5rem; font-size: .9rem; }
+.program-card .icon { flex: none; width: 1rem; height: 1rem; margin-top: .15rem; color: var(--green); }
+.program-card .program-card-description { margin: 0; padding-top: .8rem; border-top: 1px solid var(--line); white-space: pre-wrap; }
+.program-card-image { display: block; width: 100%; max-height: 17rem; aspect-ratio: 2.3; object-fit: cover; background: #e4ede6; }
+.program-implementers { padding: .65rem .8rem; border-radius: .65rem; background: #f2f7f2; }
+.program-implementers summary { display: flex; align-items: center; gap: .5rem; color: var(--green); font-size: .9rem; font-weight: 650; cursor: pointer; }
+.program-implementers summary::after { width: .4rem; height: .4rem; margin-inline-start: auto; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); content: ""; }
+.program-implementers[open] summary::after { transform: rotate(225deg); }
+.program-implementers ul { margin: .55rem 0 .15rem; padding-inline-start: 1.25rem; font-size: .9rem; }
+#program-status { margin-top: .4rem; color: var(--muted); }
+#program-status:empty { display: none; }
+#program-retry[hidden], #program-cancel-edit[hidden], .program-card [hidden] { display: none; }
+.program-card-actions, .program-editor-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.program-card-actions { justify-content: flex-end; }
+.program-card-actions .button, .program-editor-actions .button { min-height: 2.75rem; padding-inline: 1rem; font-weight: 650; cursor: pointer; }
+.program-card-actions .account-secondary, .program-editor-actions .account-secondary { border-color: #bed4c5; background: white; color: var(--green); }
+#program-editor { padding: clamp(1rem, 3vw, 1.5rem); }
+.program-editor-header { display: flex; align-items: flex-start; gap: .8rem; }
+.program-editor-icon { display: grid; flex: none; place-items: center; width: 2.65rem; height: 2.65rem; border-radius: .75rem; background: #e6f1e9; color: var(--green); }
+#program-editor-info { margin-top: .25rem; color: var(--muted); font-size: .875rem; }
+#program-form fieldset { max-width: none; margin: 1rem 0 0; }
+#program-form :is(input, select, textarea) { min-height: 2.8rem; border-radius: .65rem; background: #f9fbf9; }
+#program-form textarea { width: 100%; border: 1px solid var(--line); padding: .65rem; font: inherit; resize: vertical; }
+.program-date-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .65rem; }
+.program-editor-actions { justify-content: flex-end; padding-top: .7rem; border-top: 1px solid var(--line); }
+.program-meeting-dialog [hidden] { display: none; }
+.program-meeting-dialog :is(p, form, details) { margin-top: .6rem; }
+.program-meeting-dialog .attendance-heading form { margin: 0; }
+.program-meeting-dialog fieldset { margin: .75rem 0 0; }
+.program-meeting-dialog textarea { width: 100%; border: 1px solid var(--line); border-radius: .65rem; padding: .65rem; font: inherit; }
+.program-meeting-dialog summary, .program-meeting-dialog legend { color: var(--green); font-weight: 650; }
+.program-meeting-dialog summary { cursor: pointer; }
+#program-meeting-create:not([open]) #program-meeting-form { display: none; }
+#program-meeting-picker { display: grid; gap: .55rem; }
+#program-meeting-picker[hidden] { display: none; }
+#program-meeting-detail { margin-top: .8rem; padding: .8rem; border-radius: .65rem; background: #f2f7f2; }
+#program-meeting-detail-title { margin: 0; }
+#program-meeting-agenda { white-space: pre-wrap; }
+#program-open-notes { margin-top: .65rem; }
+.program-page-heading a { display: inline-block; margin-top: .6rem; color: white; font-weight: 650; }
+.notes-picker { display: grid; gap: .7rem; padding: clamp(.85rem, 2.8vw, 1.25rem); }
+.program-note-form, #program-notes-contributions, #program-notes-final { margin-top: .85rem; }
+.program-note-form fieldset { max-width: none; margin: 0; }
+.program-note-form summary { color: var(--green); font-weight: 650; cursor: pointer; }
+.program-note-form details form, .program-note-form summary + form { margin-top: .75rem; }
+.program-note-form textarea { width: 100%; border: 1px solid var(--line); border-radius: .65rem; padding: .75rem; font: inherit; resize: vertical; }
+#program-notes-retry[hidden] { display: none; }
+#program-notes-status:empty { display: none; }
+#program-notes-list { display: grid; gap: .6rem; margin-top: .45rem; }
+.program-note h4 { margin: 0 0 .4rem; color: var(--green); }
+.program-note { padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .65rem; background: white; overflow-wrap: anywhere; }
+.program-note p { margin: 0; white-space: pre-wrap; }
+@media (min-width: 42rem) {
+  .notes-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 42rem) {
+  .program-card-metadata { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 26rem) {
+  .program-editor-actions .button { flex: 1 1 8rem; }
+}

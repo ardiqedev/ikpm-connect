@@ -14,11 +14,13 @@
   <link rel="stylesheet" href="./assets/css/member-directory.css">
   <link rel="stylesheet" href="./assets/css/monthly-gathering.css">
   <link rel="stylesheet" href="./assets/css/organization.css">
+  <link rel="stylesheet" href="./assets/css/programs.css">
   <link rel="stylesheet" href="./assets/css/admin-members.css">
   <script defer src="./core/navigation.js"></script>
   <script defer src="./core/config.js"></script>
   <script defer src="./core/api.js"></script>
   <script defer src="./modules/auth-session.js"></script>
+  <script defer src="./modules/home-profile.js"></script>
   <script defer src="./modules/admin-members.js"></script>
   <script defer src="./modules/dashboard-summary.js"></script>
   <script defer src="./modules/account-preview.js"></script>
@@ -27,6 +29,9 @@
   <script defer src="./modules/member-directory.js"></script>
   <script defer src="./modules/member-potential.js"></script>
   <script defer src="./modules/organization.js"></script>
+  <script defer src="./modules/programs.js"></script>
+  <script defer src="./modules/program-meetings.js"></script>
+  <script defer src="./modules/program-meeting-notes.js"></script>
   <script defer src="./modules/registration-regions.js"></script>
   <script defer src="./modules/registration-steps.js"></script>
   <script defer src="./modules/own-profile.js"></script>
@@ -35,10 +40,13 @@
   <script defer src="./modules/gathering-attendance.js"></script>
   <script defer src="./core/pwa.js"></script>
 </head>
-<body>
+<body class="session-pending">
   <header class="header">
     <div class="container header-row">
-      <a class="brand" href="#beranda">IKPM Connect</a>
+      <a class="brand" href="#beranda">
+        <img class="brand-icon" src="./assets/icons/favicon.png" width="30" height="30" alt="">
+        IKPM Connect
+      </a>
       <button class="button header-logout" id="account-logout" type="button" hidden>Keluar</button>
     </div>
   </header>
@@ -46,6 +54,8 @@
     <nav aria-label="Menu anggota" class="navigation">
       <a href="#beranda" aria-current="page">Beranda</a>
       <a href="#struktur">Struktur Organisasi</a>
+      <a href="#program-kerja">Program Kerja</a>
+      <a href="#notulen-rapat">Notulen Rapat</a>
       <a href="#anggota">Data Anggota</a>
       <a href="#silaturahmi">Silaturahmi Bulanan</a>
       <a href="#potensi">Potensi Anggota</a>
@@ -57,7 +67,16 @@
       <section id="beranda" class="view" hidden>
         <div class="hero">
           <h1>IKPM Gontor <span>Cabang Wonosobo</span></h1>
-          <p>Silaturahmi • Sinergi • Kolaborasi</p>
+          <div class="home-profile">
+            <a class="home-avatar" href="#profil" aria-label="Buka Profil Saya">
+              <svg id="home-avatar-icon" class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#user-round"></use></svg>
+              <img id="home-avatar-photo" alt="" width="64" height="64" decoding="async" hidden>
+            </a>
+            <div>
+              <p id="home-greeting">Assalamu’alaikum!</p>
+              <p class="home-greeting-message">Semangat ber-IKPM. Mari jaga silaturahmi dan bergerak bersama untuk ummat.</p>
+            </div>
+          </div>
         </div>
         <section class="announcement" aria-labelledby="announcement-title">
           <div class="announcement-heading">
@@ -114,6 +133,10 @@
             <button id="dashboard-district-toggle" class="dashboard-chart-toggle" type="button" aria-controls="dashboard-district-chart" aria-expanded="false" hidden>Lihat semua kecamatan</button>
           </div>
         </section>
+        <section id="home-program" class="program-section" aria-labelledby="home-program-title" hidden>
+          <div class="program-heading"><h2 id="home-program-title">Program kerja terdekat</h2><a href="#program-kerja">Lihat program</a></div>
+          <div id="home-program-card"></div>
+        </section>
         <footer class="dashboard-footer">
           <p>Silaturahmi • Sinergi • Kolaborasi</p>
           <p>Dikembangkan oleh <strong>are_d</strong> · <a href="https://qedstack.com/" target="_blank" rel="noopener noreferrer">qedstack.com</a></p>
@@ -122,6 +145,8 @@
       <section id="kelola-anggota" class="view" hidden>
         <header class="member-feature-heading admin-member-heading"><h1>Admin</h1><p>Daftar Anggota</p></header>
         <div class="member-feature-card admin-member-search">
+          <a href="#struktur">Kelola Struktur Organisasi</a>
+          <a href="#program-kerja">Program Kerja</a>
           <label>
             <svg class="icon" aria-hidden="true"><use href="./assets/icons/lucide.svg#search"></use></svg>
             <input id="admin-member-search" type="search" aria-label="Cari nama, username, atau tahun alumni" placeholder="Cari nama, username, atau tahun alumni" autocomplete="off">
@@ -167,6 +192,70 @@
           </section>
         </div>
       </section>
+      <section id="program-kerja" class="view" hidden>
+        <header class="member-feature-heading program-page-heading"><h1>Program Kerja</h1><a href="#notulen-rapat">Notulen Rapat</a></header>
+        <section id="program-editor" class="member-feature-card" hidden>
+          <div class="program-editor-header">
+            <span class="program-editor-icon" aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#briefcase-business"></use></svg></span>
+            <div>
+              <h2 id="program-editor-title">Buat program kerja</h2>
+              <p id="program-editor-info"></p>
+            </div>
+          </div>
+          <form id="program-form" method="post">
+            <fieldset disabled>
+              <label>Nama program<input name="title" maxlength="120" required></label>
+              <div class="program-date-fields">
+                <label>Tanggal pelaksanaan<input name="date" type="date" required></label>
+                <label>Jam (WIB)<input name="time" type="time" required></label>
+              </div>
+              <label>Lokasi<input name="location" maxlength="240" required></label>
+              <label>Deskripsi<textarea name="description" rows="4" maxlength="1800" required></textarea></label>
+              <label>Bidang penanggung jawab<select name="group" required></select></label>
+              <label>Tautan gambar HTTPS (opsional)<input name="imageUrl" type="url" maxlength="1000" placeholder="https://"></label>
+              <div class="program-editor-actions">
+                <button id="program-cancel-edit" class="button account-secondary" type="button" hidden>Batal edit</button>
+                <button class="button" type="submit">Simpan draf</button>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+        <section class="program-section" aria-labelledby="program-list-heading">
+          <h2 id="program-list-heading">Daftar program</h2>
+          <p id="program-status" role="status"></p>
+          <button id="program-retry" class="button" type="button" hidden>Muat ulang</button>
+          <div id="program-list" class="program-list"></div>
+        </section>
+      </section>
+      <section id="notulen-rapat" class="view" hidden>
+        <header class="member-feature-heading"><h1>Notulen Rapat</h1></header>
+        <section class="member-feature-card notes-picker" aria-label="Pilih rapat">
+          <label>Program kerja<select id="program-notes-program" disabled></select></label>
+          <label>Rapat<select id="program-notes-meeting" disabled></select></label>
+        </section>
+        <p id="program-notes-status" role="status"></p>
+        <button id="program-notes-retry" class="button account-secondary" type="button" hidden>Muat ulang</button>
+        <section id="program-notes-final" aria-label="Notulen final" hidden></section>
+        <form id="program-note-form" class="panel program-note-form" method="post" hidden>
+          <fieldset disabled>
+            <label>Catatan rapat<textarea id="program-note-text" maxlength="4000" rows="8" required></textarea></label>
+            <button class="button" type="submit">Simpan catatan saya</button>
+          </fieldset>
+        </form>
+        <section id="program-notes-contributions" aria-labelledby="program-notes-contributions-title" hidden>
+          <h2 id="program-notes-contributions-title">Catatan pengurus</h2>
+          <div id="program-notes-list"></div>
+        </section>
+        <details id="program-notes-finalize" class="panel program-note-form" hidden>
+          <summary>Susun notulen final</summary>
+          <form id="program-final-note-form" method="post">
+            <fieldset disabled>
+              <label>Notulen final<textarea id="program-final-note-text" maxlength="10000" rows="8" required></textarea></label>
+              <button class="button" type="submit">Tetapkan notulen final</button>
+            </fieldset>
+          </form>
+        </details>
+      </section>
       <section id="struktur" class="view" hidden>
         <header class="member-feature-heading"><h1>Struktur Organisasi</h1></header>
         <section class="member-feature-card organization-cover" aria-labelledby="organization-title">
@@ -179,22 +268,28 @@
         </section>
         <p id="organization-status" role="status"></p>
         <button id="organization-retry" class="button" type="button" hidden>Muat ulang</button>
-        <div id="organization-groups" class="organization-groups"></div>
-        <details id="organization-admin" class="panel organization-admin" hidden>
-          <summary>Kelola susunan formatur</summary>
-          <form id="organization-form">
-            <label>Periode<input name="period" placeholder="2026-2030" maxlength="9" required></label>
-            <label>Susunan formatur
-              <textarea name="roster" rows="10" maxlength="24000" required aria-describedby="organization-roster-hint" placeholder="Ketua&#10;1. Nama Pengurus 2015&#10;&#10;Bidang Dakwah&#10;1. Nama Pengurus"></textarea>
-            </label>
-            <p id="organization-roster-hint">Tempel daftar lengkap dengan judul kelompok dan nomor urut. Tahun alumni boleh dikosongkan. Simpan untuk mengganti susunan pada periode yang sedang diedit.</p>
-            <div class="organization-actions">
-              <button class="button" type="submit">Simpan susunan</button>
-              <button id="organization-new" class="button account-secondary" type="button">Periode baru</button>
-            </div>
-            <p id="organization-save-status" role="status"></p>
+        <p id="organization-my-assignment" class="panel organization-assignment-note" hidden></p>
+        <details id="organization-assignment" class="panel organization-admin" hidden>
+          <summary>Kelola akun pengurus</summary>
+          <form id="organization-assignment-form" method="post">
+            <p id="organization-assignment-status" role="status"></p>
+            <fieldset disabled>
+              <label>Pengurus<select name="entry" required></select></label>
+              <label id="organization-new-assignment-period" hidden>Periode<input name="assignmentPeriod" placeholder="2026-2030" maxlength="9" disabled></label>
+              <label id="organization-new-assignment-group" hidden>Jabatan atau bidang<select name="group" disabled></select></label>
+              <p id="organization-assignment-current"></p>
+              <label>Akun anggota<select name="account"></select></label>
+              <label>Peran kepengurusan<select name="position" required></select></label>
+              <label>Status penugasan<select name="active"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></label>
+              <div class="organization-actions">
+                <button class="button" type="submit">Simpan penugasan</button>
+                <button id="organization-unlink" class="button account-secondary" type="button">Lepas tautan</button>
+                <button id="organization-remove" class="button account-secondary" type="button">Hapus pengurus dari periode</button>
+              </div>
+            </fieldset>
           </form>
         </details>
+        <div id="organization-groups" class="organization-groups"></div>
       </section>
       <section id="anggota" class="view directory" hidden>
         <header class="member-feature-heading">
@@ -505,6 +600,39 @@
       </template>
     </div>
   </main>
+  <dialog id="program-meeting-dialog" class="attendance-dialog program-meeting-dialog" aria-labelledby="program-meeting-title">
+    <div class="attendance-heading">
+      <h2 id="program-meeting-title">Rapat program</h2>
+      <form method="dialog"><button class="attendance-close" aria-label="Tutup rapat program">×</button></form>
+    </div>
+    <p id="program-meeting-name"></p>
+    <p id="program-meeting-status" role="status"></p>
+    <button id="program-meeting-retry" class="button account-secondary" type="button" hidden>Muat ulang daftar rapat</button>
+    <form id="program-meeting-picker" hidden>
+      <label>Pilih rapat<select name="meeting" required></select></label>
+      <button class="button account-secondary" type="submit">Lihat rapat</button>
+    </form>
+    <details id="program-meeting-create" hidden>
+      <summary>Buat rapat</summary>
+      <form id="program-meeting-form" method="dialog">
+        <fieldset disabled>
+          <label>Judul rapat<input name="title" maxlength="120" required></label>
+          <div class="program-date-fields">
+            <label>Tanggal<input name="date" type="date" required></label>
+            <label>Jam (WIB)<input name="time" type="time" required></label>
+          </div>
+          <label>Tempat<input name="location" maxlength="240" required></label>
+          <label>Agenda<textarea name="agenda" rows="3" maxlength="1800" required></textarea></label>
+          <button class="button" type="submit">Simpan rapat</button>
+        </fieldset>
+      </form>
+    </details>
+    <section id="program-meeting-detail" aria-labelledby="program-meeting-detail-title" hidden>
+      <h3 id="program-meeting-detail-title"></h3>
+      <p id="program-meeting-agenda"></p>
+      <button id="program-open-notes" class="button" type="button">Buka notulen</button>
+    </section>
+  </dialog>
   <dialog id="signup-success" class="attendance-dialog signup-success" aria-labelledby="signup-success-title" aria-describedby="signup-success-message">
     <h2 id="signup-success-title">Akun berhasil dibuat</h2>
     <p id="signup-success-message">Silakan login dengan username <strong id="signup-success-username"></strong> dan password yang baru kamu buat.</p>
@@ -561,6 +689,8 @@
   <nav class="bottom-navigation" aria-label="Navigasi ponsel">
     <a href="#beranda" aria-current="page"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#house"></use></svg></span>Beranda</a>
     <a id="mobile-admin-link" href="#kelola-anggota" hidden><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#grid-2x2"></use></svg></span>Admin</a>
+    <a href="#program-kerja"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#calendar-days"></use></svg></span>Program Kerja</a>
+    <a id="mobile-notes-link" href="#notulen-rapat" hidden><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#file-text"></use></svg></span>Notulen</a>
     <a href="#profil"><span aria-hidden="true"><svg class="icon"><use href="./assets/icons/lucide.svg#user-round"></use></svg></span>Profil Saya</a>
   </nav>
 </body>

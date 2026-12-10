@@ -116,6 +116,7 @@ async function saveRegistrationPhoto(token) {
     if (token !== browserSessionToken) return false;
     const result = await requestApi(file ? 'profile.photo.save' : 'profile.photo.remove', { token, photo });
     if (!result.ok || token !== browserSessionToken) return false;
+    window.dispatchEvent(new Event('ikpm-profile-photo-change'));
 
     if (file === registrationPhoto.files[0]) {
       registrationPhoto.value = '';
