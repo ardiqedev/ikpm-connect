@@ -20,6 +20,7 @@ const adminMemberAccountFields = document.querySelector('#admin-member-account')
 const adminMemberReset = document.querySelector('#admin-member-reset');
 const adminMemberResetForm = document.querySelector('#admin-member-reset-form');
 const adminMemberResetStatus = document.querySelector('#admin-member-reset-status');
+const adminMemberTemporaryPassword = document.querySelector('#admin-member-temporary-password');
 let adminMemberRecords = [];
 let adminMemberSelection = null;
 let adminMemberAccount = null;
@@ -119,6 +120,7 @@ function clearAdminMemberDetail() {
   adminMemberReset.hidden = true;
   adminMemberResetForm.reset();
   adminMemberResetStatus.textContent = '';
+  clearAdminTemporaryPassword();
   adminMemberDetail.hidden = true;
   adminMemberDetailRetry.hidden = true;
   for (const section of [adminMemberIdentity, adminMemberContact, adminMemberActivities, adminMemberSocial, adminMemberAccountFields]) {
@@ -236,38 +238,47 @@ async function showAdminMember() {
   }
 }
 
+function clearAdminTemporaryPassword() {
+  adminMemberTemporaryPassword.textContent = '';
+  adminMemberTemporaryPassword.hidden = true;
+}
+
+adminMemberReset.addEventListener('toggle', () => {
+  if (!adminMemberReset.open) clearAdminTemporaryPassword();
+});
+
 adminMemberResetForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (!canManageMembers(adminMemberDetailPage) || !adminMemberAccount?.canReset || adminMemberSaving) return;
-  const { password, confirmation } = adminMemberResetForm.elements;
-  if (password.value !== confirmation.value) {
-    adminMemberResetStatus.textContent = 'Ulangi password baru dengan isian yang sama.';
-    return;
-  }
-  if (new TextEncoder().encode(password.value).length > 72) {
-    adminMemberResetStatus.textContent = 'Password maksimal 72 byte.';
-    return;
-  }
   const token = browserSessionToken;
   const generation = adminMemberDetailGeneration;
   const submit = adminMemberResetForm.querySelector('button');
   adminMemberSaving = true;
   submit.disabled = true;
-  adminMemberResetStatus.textContent = 'Menyimpan password baru…';
-  const request = requestApi('admin.members.resetPassword',
-    { token, accountId: adminMemberAccount.accountId, password: password.value });
-  adminMemberResetForm.reset();
+  clearAdminTemporaryPassword();
+  adminMemberResetStatus.textContent = 'Membuat password sementara…';
   try {
-    const result = await request;
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const bytes = crypto.getRandomValues(new Uint8Array(20));
+    const password = Array.from(bytes, byte => alphabet[byte & 63]).join('');
+    const result = await requestApi('admin.members.resetTemporaryPassword',
+      { token, accountId: adminMemberAccount.accountId, password });
     if (generation !== adminMemberDetailGeneration || token !== browserSessionToken || !canManageMembers(adminMemberDetailPage)) return;
     const messages = {
       INVALID_PASSWORD: 'Gunakan minimal 8 karakter dan maksimal 72 byte.',
       RESET_NOT_ALLOWED: 'Akun ini tidak dapat direset.',
-      PASSWORD_UNCHANGED: 'Gunakan password yang berbeda dari password sebelumnya.',
+      PASSWORD_UNCHANGED: 'Coba buat password sementara lagi.',
       AUTH_BUSY: 'Server sedang sibuk. Coba lagi sebentar.',
+      INVALID_REQUEST: 'Perbarui deployment Apps Script sebelum melakukan reset.',
     };
-    adminMemberResetStatus.textContent = result.ok ? 'Password berhasil direset. Sesi lama akun telah berakhir.' :
-      messages[result.error] || 'Reset belum berhasil.';
+    if (result.ok && adminMemberReset.open) {
+      adminMemberTemporaryPassword.textContent = password;
+      adminMemberTemporaryPassword.hidden = false;
+      adminMemberResetStatus.textContent = 'Password sementara berlaku 24 jam. Salin sebelum menutup bagian ini.';
+    } else {
+      adminMemberResetStatus.textContent = result.ok ? 'Password sementara sudah dibuat. Buat lagi untuk memperoleh password yang dapat dibagikan.' :
+        messages[result.error] || 'Reset belum berhasil.';
+    }
   } catch {
     if (generation === adminMemberDetailGeneration && token === browserSessionToken && canManageMembers(adminMemberDetailPage)) {
       adminMemberResetStatus.textContent = 'Hasil reset belum terkonfirmasi. Periksa koneksi sebelum mencoba lagi.';

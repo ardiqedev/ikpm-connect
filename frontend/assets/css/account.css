@@ -102,6 +102,9 @@
 .session-pending .header, .session-pending .navigation, .session-pending .bottom-navigation { display: none; }
 .session-pending .layout { display: block; padding-block: 2rem; text-align: center; }
 .login-page .layout { display: block; width: 100%; padding: 0; }
+.password-reset-page { padding-bottom: 0; }
+.password-reset-page .navigation, .password-reset-page .bottom-navigation { display: none; }
+.password-reset-page .layout { display: block; }
 .login-screen { max-width: none; min-height: 100dvh; padding-bottom: 1.75rem; }
 
 .login-identity {

@@ -11,9 +11,11 @@ const startupSessionStatus = document.querySelector('#startup-session-status');
 let memberFeaturesAvailable = null;
 let navigationSignedIn = null;
 let navigationIsAdmin = false;
+let navigationMustChangePassword = false;
 
-function setNavigationSession(signedIn, hasProfile, isAdmin) {
+function setNavigationSession(signedIn, hasProfile, isAdmin, mustChangePassword) {
   navigationSignedIn = signedIn;
+  navigationMustChangePassword = signedIn === true && mustChangePassword === true;
   if (signedIn === false) profileAccessNotice.hidden = true;
   navigationIsAdmin = signedIn === true && isAdmin === true;
   setMemberFeatureAccess(signedIn === null ? null : hasProfile);
@@ -36,9 +38,12 @@ function showView() {
   mobileAdminLink.hidden = !adminAccess;
   mobileNotesLink.hidden = memberFeaturesAvailable !== true;
   if (!startupPending) {
-    if (!signedIn && !publicRoutes.has(requestedId)) {
+    if (navigationMustChangePassword) {
+      requestedId = 'ganti-password';
+    } else if (!signedIn && !publicRoutes.has(requestedId)) {
       requestedId = 'masuk';
-    } else if (!requestedId || requestedId === 'menu' || (signedIn && requestedId === 'masuk')) {
+    } else if (!requestedId || requestedId === 'menu' || requestedId === 'ganti-password' ||
+      (signedIn && requestedId === 'masuk')) {
       requestedId = defaultId;
     } else if (memberFeaturesAvailable !== true &&
       (requestedId === 'beranda' || homeFeatureRoutes.has(requestedId) || adminMemberRoutes.has(requestedId))) {
@@ -56,6 +61,7 @@ function showView() {
   startupSessionStatus.hidden = !startupPending;
   document.body.classList.toggle('session-pending', startupPending);
   document.body.classList.toggle('login-page', activeId === 'masuk');
+  document.body.classList.toggle('password-reset-page', activeId === 'ganti-password');
   document.body.classList.toggle('home-page', activeId === 'beranda');
   document.body.classList.toggle('member-feature-page',
     homeFeatureRoutes.has(activeId) || adminMemberRoutes.has(activeId));

@@ -14,6 +14,7 @@ function validateRegistrationWhatsApp(input) {
 }
 
 for (const form of document.querySelectorAll('.account-form')) {
+  if (form.id === 'temporary-password-form') continue;
   const status = form.querySelector('.form-status');
   const registration = form.id === 'registration-preview';
   const signup = form.id === 'account-signup-preview';
@@ -113,7 +114,7 @@ for (const form of document.querySelectorAll('.account-form')) {
         passwords[0].value = '';
         openBrowserSession(result);
         status.textContent = '';
-        location.hash = result.hasProfile === true ? '#beranda' : '#profil';
+        navigateAfterSignIn(result);
       } catch {
         status.textContent = 'Belum bisa masuk. Periksa koneksi dan coba lagi.';
       } finally {

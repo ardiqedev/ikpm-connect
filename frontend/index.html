@@ -10,20 +10,20 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/css/app.css">
   <link rel="stylesheet" href="./assets/css/dashboard.css?v=3">
-  <link rel="stylesheet" href="./assets/css/account.css">
+  <link rel="stylesheet" href="./assets/css/account.css?v=2">
   <link rel="stylesheet" href="./assets/css/member-directory.css">
   <link rel="stylesheet" href="./assets/css/monthly-gathering.css">
   <link rel="stylesheet" href="./assets/css/organization.css">
   <link rel="stylesheet" href="./assets/css/programs.css">
   <link rel="stylesheet" href="./assets/css/admin-members.css">
-  <script defer src="./core/navigation.js"></script>
+  <script defer src="./core/navigation.js?v=2"></script>
   <script defer src="./core/config.js"></script>
   <script defer src="./core/api.js"></script>
-  <script defer src="./modules/auth-session.js"></script>
+  <script defer src="./modules/auth-session.js?v=2"></script>
   <script defer src="./modules/home-profile.js"></script>
-  <script defer src="./modules/admin-members.js"></script>
+  <script defer src="./modules/admin-members.js?v=2"></script>
   <script defer src="./modules/dashboard-summary.js"></script>
-  <script defer src="./modules/account-preview.js"></script>
+  <script defer src="./modules/account-preview.js?v=2"></script>
   <script defer src="./modules/registration-activities.js"></script>
   <script defer src="./modules/registration-photo.js"></script>
   <script defer src="./modules/member-directory.js"></script>
@@ -182,11 +182,10 @@
             <details id="admin-member-reset" hidden>
               <summary>Reset password</summary>
               <form id="admin-member-reset-form" method="dialog">
-                <p>Pastikan permintaan berasal dari pemilik akun. Setelah disimpan, sesi lama berakhir dan anggota masuk dengan password baru.</p>
-                <label>Password baru<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
-                <label>Ulangi password baru<input name="confirmation" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
-                <button class="button" type="submit">Simpan password baru</button>
+                <p>Pastikan permintaan berasal dari pemilik akun. Reset mengakhiri sesi lama. Bagikan password sementara secara pribadi kepada anggota.</p>
+                <button class="button" type="submit">Buat password sementara</button>
                 <p id="admin-member-reset-status" role="status"></p>
+                <p id="admin-member-temporary-password" hidden></p>
               </form>
             </details>
           </section>
@@ -435,6 +434,18 @@
         <p id="profile-access-notice" role="status" hidden>Masuk dan simpan profilmu dulu untuk membuka fitur anggota.</p>
         <p id="profile-login"><a class="button" href="#masuk">Masuk</a></p>
         <p id="profile-edit-link" hidden><a class="button" href="#daftar">Isi atau edit profil</a></p>
+      </section>
+      <section id="ganti-password" class="view account-page" hidden>
+        <header class="account-heading">
+          <h1 tabindex="-1">Buat password baru</h1>
+          <p>Ganti password sementara untuk melanjutkan ke IKPM Connect.</p>
+        </header>
+        <form id="temporary-password-form" class="panel account-form" method="post">
+          <label>Password baru<input id="temporary-password-new" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+          <label>Ulangi password baru<input id="temporary-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+          <button class="button" type="submit">Simpan dan lanjutkan</button>
+          <p class="form-status" role="status"></p>
+        </form>
       </section>
       <section id="masuk" class="view account-page login-screen" hidden>
         <header class="login-identity">
