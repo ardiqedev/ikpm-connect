@@ -2,6 +2,9 @@ const programsPage = document.querySelector('#program-kerja');
 const programsHome = document.querySelector('#beranda');
 const homeProgramSection = document.querySelector('#home-program');
 const homeProgramCard = document.querySelector('#home-program-card');
+const homeProgramTitle = document.querySelector('#home-program-title');
+const homeProgramStatus = document.querySelector('#home-program-status');
+const homeProgramRetry = document.querySelector('#home-program-retry');
 const programsEditor = document.querySelector('#program-editor');
 const programsEditorTitle = document.querySelector('#program-editor-title');
 const programsEditorInfo = document.querySelector('#program-editor-info');
@@ -13,6 +16,7 @@ const programsStatus = document.querySelector('#program-status');
 const programsRetry = document.querySelector('#program-retry');
 const programsList = document.querySelector('#program-list');
 let programsRequest = 0;
+let programsLoading = null;
 let programsData = null;
 let programAction = null;
 let programDraftRequest = null;
@@ -161,9 +165,13 @@ function startProgramEdit(program) {
 
 function renderPrograms() {
   const { programs, today } = programsData;
-  const upcoming = programs.find(program => program.status === 'PUBLISHED' && program.date >= today);
-  homeProgramCard.replaceChildren(...(upcoming ? [programCard(upcoming, true)] : []));
-  homeProgramSection.hidden = !upcoming;
+  const published = programs.filter(program => program.status === 'PUBLISHED');
+  const upcoming = published.find(program => program.date >= today);
+  const featured = upcoming ?? published[published.length - 1];
+  homeProgramTitle.textContent = upcoming ? 'Program kerja terdekat' :
+    featured ? 'Program kerja terakhir' : 'Program Kerja';
+  homeProgramCard.replaceChildren(...(featured ? [programCard(featured, true)] : []));
+  setHomeProgramStatus(featured ? '' : 'Belum ada program kerja yang diterbitkan.');
   renderProgramEditor();
   const ordered = [...programs].sort((a, b) => {
     const aPast = a.date < today;
@@ -173,11 +181,20 @@ function renderPrograms() {
   programsList.replaceChildren(...ordered.map(program => programCard(program)));
 }
 
+function setHomeProgramStatus(message, retry = false) {
+  homeProgramStatus.textContent = message;
+  homeProgramStatus.hidden = !message;
+  homeProgramRetry.hidden = !retry;
+}
+
 async function loadPrograms(message = '') {
   if ((!message && programsPage.hidden && programsHome.hidden) ||
-      memberFeaturesAvailable !== true || !browserSessionToken || programAction) return;
+      memberFeaturesAvailable !== true || !browserSessionToken || programAction || programsLoading !== null) return;
   const token = browserSessionToken;
   const request = ++programsRequest;
+  programsLoading = request;
+  homeProgramSection.hidden = false;
+  setHomeProgramStatus(programsData ? '' : 'Memuat program kerja…');
   programsStatus.textContent = 'Memuat program kerja…';
   programsRetry.hidden = true;
   try {
@@ -193,10 +210,13 @@ async function loadPrograms(message = '') {
     programsEditor.hidden = true;
     programFields.disabled = true;
     programsList.replaceChildren();
-    homeProgramSection.hidden = true;
     homeProgramCard.replaceChildren();
+    homeProgramTitle.textContent = 'Program Kerja';
+    setHomeProgramStatus('Program kerja gagal dimuat.', true);
     programsStatus.textContent = 'Program kerja gagal dimuat. Coba muat ulang.';
     programsRetry.hidden = false;
+  } finally {
+    if (programsLoading === request) programsLoading = null;
   }
 }
 
@@ -206,6 +226,7 @@ async function saveProgram(action, data) {
   if (!mutation.token) return;
   programAction = mutation;
   const request = ++programsRequest;
+  programsLoading = null;
   programFields.disabled = true;
   for (const button of programsList.querySelectorAll('button')) button.disabled = true;
   programsStatus.textContent = action === 'program.publish' ? 'Menerbitkan program…' : 'Menyimpan program…';
@@ -281,9 +302,17 @@ programsRetry.addEventListener('click', () => {
   programDraftRequest = null;
   loadPrograms();
 });
+homeProgramRetry.addEventListener('click', () => loadPrograms());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !programsHome.hidden) loadPrograms();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted && !programsHome.hidden) loadPrograms();
+});
 window.addEventListener('hashchange', () => loadPrograms());
 window.addEventListener('ikpm-session-change', () => {
   ++programsRequest;
+  programsLoading = null;
   programsData = null;
   programAction = null;
   programDraftRequest = null;
@@ -292,6 +321,8 @@ window.addEventListener('ikpm-session-change', () => {
   programsRetry.hidden = true;
   programFields.disabled = true;
   homeProgramCard.replaceChildren();
+  homeProgramTitle.textContent = 'Program Kerja';
+  setHomeProgramStatus('');
   programsList.replaceChildren();
   programsStatus.textContent = '';
   programForm.reset();

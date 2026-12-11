@@ -21,7 +21,7 @@
 .program-implementers ul { margin: .55rem 0 .15rem; padding-inline-start: 1.25rem; font-size: .9rem; }
 #program-status { margin-top: .4rem; color: var(--muted); }
 #program-status:empty { display: none; }
-#program-retry[hidden], #program-cancel-edit[hidden], .program-card [hidden] { display: none; }
+#home-program-retry[hidden], #program-retry[hidden], #program-cancel-edit[hidden], .program-card [hidden] { display: none; }
 .program-card-actions, .program-editor-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
 .program-card-actions { justify-content: flex-end; }
 .program-card-actions .button, .program-editor-actions .button { min-height: 2.75rem; padding-inline: 1rem; font-weight: 650; cursor: pointer; }

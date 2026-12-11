@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/member-directory.css">
   <link rel="stylesheet" href="./assets/css/monthly-gathering.css">
   <link rel="stylesheet" href="./assets/css/organization.css">
-  <link rel="stylesheet" href="./assets/css/programs.css">
+  <link rel="stylesheet" href="./assets/css/programs.css?v=2">
   <link rel="stylesheet" href="./assets/css/admin-members.css">
   <script defer src="./core/navigation.js?v=2"></script>
   <script defer src="./core/config.js"></script>
@@ -29,7 +29,7 @@
   <script defer src="./modules/member-directory.js"></script>
   <script defer src="./modules/member-potential.js"></script>
   <script defer src="./modules/organization.js"></script>
-  <script defer src="./modules/programs.js"></script>
+  <script defer src="./modules/programs.js?v=2"></script>
   <script defer src="./modules/program-meetings.js"></script>
   <script defer src="./modules/program-meeting-notes.js"></script>
   <script defer src="./modules/registration-regions.js"></script>
@@ -134,8 +134,10 @@
           </div>
         </section>
         <section id="home-program" class="program-section" aria-labelledby="home-program-title" hidden>
-          <div class="program-heading"><h2 id="home-program-title">Program kerja terdekat</h2><a href="#program-kerja">Lihat program</a></div>
+          <div class="program-heading"><h2 id="home-program-title">Program Kerja</h2><a href="#program-kerja">Lihat program</a></div>
           <div id="home-program-card"></div>
+          <p id="home-program-status" role="status" hidden></p>
+          <button id="home-program-retry" class="button" type="button" hidden>Coba lagi</button>
         </section>
         <footer class="dashboard-footer">
           <p>Silaturahmi • Sinergi • Kolaborasi</p>
